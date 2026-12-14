@@ -94,6 +94,19 @@ in {
     # Audio
     ++ optionals cfg.audio (with pkgs; [
       (distrho-ports.override {plugins = ["tal-vocoder-2"];})
-      carla vmpk
+      # Carla hosts JACK plugins. `services.pipewire.jack` would put PipeWire's
+      # libjack on the global LD_LIBRARY_PATH, which NixOS deprecates, so the
+      # wrapper adds it to Carla's binaries only (same as `pw-jack carla`).
+      (symlinkJoin {
+        name = "carla-pipewire";
+        paths = [carla];
+        nativeBuildInputs = [makeWrapper];
+        postBuild = ''
+          for prog in $out/bin/*; do
+            wrapProgram "$prog" --prefix LD_LIBRARY_PATH : ${pipewire.jack}/lib
+          done
+        '';
+      })
+      vmpk
     ]);
 }

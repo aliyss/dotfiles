@@ -7,7 +7,9 @@
       enable = true;
       support32Bit = true;
     };
-    jack.enable = true;
+    # `jack.enable` is deprecated: it exports a global LD_LIBRARY_PATH.
+    # JACK clients get PipeWire's libjack from `pw-jack` instead (Carla is
+    # wrapped that way in home-manager/packages.nix).
     pulse.enable = true;
     wireplumber = {
       enable = true;
