@@ -39,7 +39,19 @@ in {
     ./options.nix
     ./themes/default.nix
     ./fonts.nix
-    tidalcycles-nix.homeManagerModules.default
+    # tidalcycles-nix still reads the platform flags through
+    # `pkgs.stdenv.isDarwin` / `isLinux`, which nixpkgs marks deprecated, so
+    # every evaluation prints four warnings. Hand the module a pkgs whose stdenv
+    # answers those two names from hostPlatform: same values, no warnings. The
+    # rest of the tree keeps the untouched stdenv.
+    (args: (import "${tidalcycles-nix}/modules/home-manager/tidalcycles.nix") (args
+      // {
+        pkgs = pkgs // {
+          stdenv = pkgs.stdenv // {
+            inherit (pkgs.stdenv.hostPlatform) isDarwin isLinux;
+          };
+        };
+      }))
     ./packages.nix
 
     ./apps/wayland.nix

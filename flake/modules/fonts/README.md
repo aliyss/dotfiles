@@ -8,8 +8,10 @@ Everything font-related lives in three places:
 | User wiring: live drop folder, `~/.fonts` for the ArtCraft apps, Wine prefixes | `home-manager/fonts.nix` |
 | Builders for the face sources | `packages/fonts`, `packages/cat-font`, `packages/adobe-fonts` |
 
-The flake inputs (`localFonts`, `catFont`) are declared in `flake.nix`; the
-Adobe kit is fetched at build time and configured through `aliyss.adobeFonts`.
+The `localFonts` flake input is declared in `flake.nix`; the Adobe kit is
+fetched at build time and configured through `aliyss.adobeFonts`. The Cat face
+is read from `~/Documents/fonts` when that folder has an `Inter-Regular.ttf`,
+and skipped when it does not (see below).
 
 ## The unified folder
 
@@ -39,7 +41,7 @@ cp ~/Downloads/Foo-Regular.otf ~/.config/flake/packages/fonts/
 cd ~/.config/flake && ./scripts/update-system -s blisspla      # re-locks localFonts, builds, switches
 ```
 
-`scripts/update-system` runs `nix flake update localFonts catFont` first, because a
+`scripts/update-system` runs `nix flake update localFonts` first, because a
 `path:` input pins the folder's contents in `flake.lock`; without the re-lock the
 old bytes stay installed (`re_lock_fonts()` in `update-system`). Manual
 equivalent:
@@ -94,7 +96,8 @@ System (`modules/fonts/default.nix`):
 * `aliyss.fonts.localFonts` — package for the unified folder
   (default: `packages/fonts` with the `localFonts` input). Override to install
   faces from somewhere else.
-* `aliyss.fonts.catFont` — package for the Cat face.
+* `aliyss.fonts.catFont` — package for the Cat face, or `null` when
+  `~/Documents/fonts` is absent; the package is then skipped.
 * `aliyss.fonts.packages` — extra nixpkgs font packages.
 * `aliyss.adobeFonts.enable`, `.kitId` — Adobe kit fetched from
   `https://use.typekit.net/<kitId>.css` (default kit `whl2slc`).
@@ -110,9 +113,10 @@ Home Manager (`home-manager/fonts.nix`), same `aliyss.fonts` namespace:
 ## Other sources
 
 * **Cat Regular** — `~/Documents/fonts` (the Birdfont working copy, outside the
-  repo) through the `catFont` input; `packages/cat-font/rename.py` rewrites the
-  name table from `Inter` to `Cat` at build time, so editing the drawing and
-  rebuilding is the whole loop.
+  repo), read by `flake.nix` when `Inter-Regular.ttf` is there and skipped when
+  it is not; `packages/cat-font/rename.py` rewrites the name table from `Inter`
+  to `Cat` at build time, so editing the drawing and rebuilding is the whole
+  loop.
 * **Adobe Fonts** — `packages/adobe-fonts` fetches the kit's CSS and OTFs at
   build time (the Adobe EULA allows fetching, not vendoring) and retags them to
   the PostScript names the IDML/InDesign documents ask for. See

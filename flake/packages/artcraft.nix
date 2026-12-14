@@ -3,6 +3,7 @@
   stdenv,
   fetchurl,
   autoPatchelfHook,
+  makeWrapper,
   alsa-lib,
   dbus,
   libGL,
@@ -14,6 +15,7 @@
   libxkbcommon,
   vulkan-loader,
   wayland,
+  zenity,
 }:
 # Shared builder for the ArtCraft apps (getartcraft.com): EffectCraft and
 # AniCraft. None of them are in nixpkgs, and upstream only ships prebuilt Rust
@@ -46,7 +48,7 @@ stdenv.mkDerivation (finalAttrs: {
 
   sourceRoot = "${finalAttrs.pname}-${finalAttrs.version}-linux-x86_64";
 
-  nativeBuildInputs = [autoPatchelfHook];
+  nativeBuildInputs = [autoPatchelfHook makeWrapper];
 
   # libgcc_s (Rust unwinder) is only pulled in through stdenv's gcc, so it has
   # to be named explicitly for autoPatchelf to resolve it.
@@ -59,7 +61,8 @@ stdenv.mkDerivation (finalAttrs: {
     # The file chooser goes through rfd, whose xdg-desktop-portal backend
     # dlopens libdbus-1 to reach org.freedesktop.portal.FileChooser. Without it
     # rfd can't connect to the portal and silently falls back to zenity, which
-    # these apps don't ship or depend on, so "Import files..." does nothing.
+    # these apps don't ship or depend on, so "Import files..." does nothing
+    # (the wrapper below adds zenity to PATH for that fallback).
     # Use the lib output: plain `dbus` in nixpkgs has no lib/ at all, and an
     # RPATH entry pointing at a missing directory is silently useless.
     dbus.lib
@@ -84,6 +87,16 @@ stdenv.mkDerivation (finalAttrs: {
     done
 
     cp -r share "$out/share"
+
+    # rfd opens the file chooser through the desktop portal and only falls back
+    # to zenity, which these apps do not ship or depend on. When the portal is
+    # not reachable (no running xdg-desktop-portal, a session without D-Bus
+    # activation) the fallback finds no zenity, and "File > Open" or "Import
+    # files..." shows nothing at all. Put zenity on the apps' own PATH so the
+    # fallback always works, whatever session starts them.
+    for f in "$out"/bin/*; do
+      wrapProgram "$f" --suffix PATH : ${lib.makeBinPath [zenity]}
+    done
 
     runHook postInstall
   '';

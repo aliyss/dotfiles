@@ -146,19 +146,6 @@
         "type": "github"
       }
     },
-    "catFont": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1796765043,
-        "narHash": "sha256-KyPaiS/7DR6idw61WmMjLbQgpUq4VvNmDuTHbGWY0MA=",
-        "path": "/home/aliyss/Documents/fonts",
-        "type": "path"
-      },
-      "original": {
-        "path": "/home/aliyss/Documents/fonts",
-        "type": "path"
-      }
-    },
     "corefonts": {
       "flake": false,
       "locked": {
@@ -856,8 +843,8 @@
     "localFonts": {
       "flake": false,
       "locked": {
-        "lastModified": 1796951497,
-        "narHash": "sha256-zXfn6+7IhAb2giJdxvTaBrskFku/5t9GYs5upJ84yXo=",
+        "lastModified": 1797257026,
+        "narHash": "sha256-EAL+5rH7OgyyallIouJ9X8Q1vjLTbh+u5yyvnNeOVL4=",
         "path": "/home/aliyss/.config/flake/packages/fonts",
         "type": "path"
       },
@@ -1154,7 +1141,6 @@
         "aliyss-android-pkgs": "aliyss-android-pkgs",
         "aliyss-android-settings": "aliyss-android-settings",
         "anyconnect-webauth": "anyconnect-webauth",
-        "catFont": "catFont",
         "forticlient-nixos": "forticlient-nixos",
         "herdr": "herdr",
         "home-manager": "home-manager",
@@ -1177,11 +1163,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1783577481,
-        "narHash": "sha256-EWMxOWrJ031f8f/lrcEmhTRs4npw1/5N3Hcjin846c8=",
+        "lastModified": 1797176844,
+        "narHash": "sha256-1UCh4V8vr2l/OrYeVgwVdDHORYG0XsY0PHi1rqJRqpg=",
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "rev": "4cdea398dc491b082dccdce0fad1ed0b75fa3394",
+        "rev": "620b6d10bec8609fc1978eeab96076a56cbf8221",
         "type": "github"
       },
       "original": {

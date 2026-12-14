@@ -2,9 +2,9 @@
   lib,
   stdenv,
   python3,
-  # Directory holding the working copy (the flake's `catFont` path: input):
-  # ~/Documents/fonts, where the face is still being drawn. Passed in rather
-  # than vendored so editing there is enough - no copy to keep in sync.
+  # Directory holding the working copy: ~/Documents/fonts, where the face is
+  # still being drawn. flake.nix passes it only when the folder holds
+  # Inter-Regular.ttf, so a machine without the drawing is not broken by it.
   src,
 }:
 let

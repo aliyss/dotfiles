@@ -32,10 +32,13 @@ in
     };
 
     catFont = lib.mkOption {
-      type = lib.types.package;
+      type = lib.types.nullOr lib.types.package;
       default = fontPackages.cat;
-      defaultText = lib.literalExpression "packages/cat-font built from the catFont input";
-      description = "Cat Regular, from the Birdfont working copy.";
+      defaultText = lib.literalExpression "packages/cat-font built from ~/Documents/fonts, or null when that folder has no face";
+      description = ''
+        Cat Regular, from the Birdfont working copy. `null` on a machine without
+        ~/Documents/fonts; the Wine sync then registers the unified folder only.
+      '';
     };
 
     linkSystemFonts = lib.mkOption {
@@ -99,11 +102,18 @@ in
       lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         set -euo pipefail
         LOCAL_SRC="${cfg.localFonts}/share/fonts/truetype"
-        CAT_SRC="${cfg.catFont}/share/fonts/truetype"
+        ${lib.optionalString (cfg.catFont != null) ''
+          CAT_SRC="${cfg.catFont}/share/fonts/truetype"
+        ''}
 
         for prefix in "$HOME/.local/share/affinity" "$HOME/.local/share/affinity-v3" "$HOME/.wine"; do
           [ -d "$prefix" ] || continue
-          ${wineFontSync}/bin/wine-font-sync "$prefix" "$LOCAL_SRC" "$CAT_SRC"
+          ${lib.optionalString (cfg.catFont != null) ''
+            ${wineFontSync}/bin/wine-font-sync "$prefix" "$LOCAL_SRC" "$CAT_SRC"
+          ''}
+          ${lib.optionalString (cfg.catFont == null) ''
+            ${wineFontSync}/bin/wine-font-sync "$prefix" "$LOCAL_SRC"
+          ''}
         done
 
         # Wine builds its font list once, next to the prefix, and a server that is

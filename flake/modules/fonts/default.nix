@@ -43,10 +43,13 @@ in
     };
 
     catFont = lib.mkOption {
-      type = lib.types.package;
+      type = lib.types.nullOr lib.types.package;
       default = fontPackages.cat;
-      defaultText = lib.literalExpression "packages/cat-font built from inputs.catFont";
-      description = "Cat Regular, built from the Birdfont working copy in ~/Documents/fonts.";
+      defaultText = lib.literalExpression "packages/cat-font built from ~/Documents/fonts, or null when that folder has no face";
+      description = ''
+        Cat Regular, built from the Birdfont working copy in ~/Documents/fonts.
+        `null` on a machine without that folder; the package is then skipped.
+      '';
     };
 
     packages = lib.mkOption {
@@ -81,8 +84,8 @@ in
   config = lib.mkIf cfg.enable {
     fonts.packages = [
       cfg.localFonts
-      cfg.catFont
     ]
+    ++ lib.optional (cfg.catFont != null) cfg.catFont
     ++ cfg.packages
     ++ lib.optionals config.aliyss.adobeFonts.enable [ adobeFonts ];
 

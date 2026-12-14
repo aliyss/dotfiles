@@ -1,10 +1,38 @@
 {
   pkgs,
   inputs,
+  lib,
   ...
-}: {
+}: let
+  # forticlient-nixos still reaches the X11 libraries through the deprecated
+  # `xorg` set (xorg.libX11, xorg.libxcb, ...). The old names still resolve,
+  # but nixpkgs prints one deprecation warning per library on every
+  # evaluation. Point the old names at the renamed top-level packages: same
+  # values, no warnings. Drop this once the input uses `libx11` and friends.
+  xorgRenames = {
+    libX11 = "libx11";
+    libxcb = "libxcb";
+    libXcomposite = "libxcomposite";
+    libXcursor = "libxcursor";
+    libXdamage = "libxdamage";
+    libXext = "libxext";
+    libXfixes = "libxfixes";
+    libXi = "libxi";
+    libXrandr = "libxrandr";
+    libXrender = "libxrender";
+    libXScrnSaver = "libxscrnsaver";
+    libXtst = "libxtst";
+    libxshmfence = "libxshmfence";
+  };
+in {
   imports = [
     inputs.forticlient-nixos.nixosModules.forticlient
+  ];
+
+  nixpkgs.overlays = [
+    (final: prev: {
+      xorg = prev.xorg // (lib.mapAttrs (_old: new: final.${new}) xorgRenames);
+    })
   ];
 
   systemd.tmpfiles.rules = [

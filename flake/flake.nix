@@ -72,15 +72,6 @@
       url = "path:/home/aliyss/.config/flake/packages/fonts";
       flake = false;
     };
-    # The Cat face is drawn in Birdfont on top of Inter and lives in
-    # ~/Documents/fonts, outside the repo, so it is installed from there as a
-    # `path:` input - an edit in the drawing tool is all a rebuild needs.
-    # `packages/cat-font/rename.py` rewrites the name table to Cat-Regular at
-    # build time (the source still says Inter).
-    catFont = {
-      url = "path:/home/aliyss/Documents/fonts";
-      flake = false;
-    };
     # Declarative Android settings + hook services engine (used on the
     # Termux phone, same pattern as android-pkgs).
     aliyss-android-settings.url = "github:aliyss/aliyss-android-settings";
@@ -119,13 +110,31 @@
 
     lib = nixpkgs.lib;
 
+    # The Cat face is drawn in Birdfont on top of Inter and lives in
+    # ~/Documents/fonts, outside the repo. It is read from there and not taken
+    # as a `path:` input: an input that points at a missing folder fails the
+    # whole flake, and that folder only exists on the machine where the face is
+    # drawn. When the face is absent, the package is null and the font modules
+    # skip it. Reading an out-of-store path needs `--impure` (update-system
+    # passes it): pure evaluation reports every outside path as missing.
+    # `packages/cat-font/rename.py` rewrites the name table to
+    # Cat-Regular at build time (the source still says Inter).
+    catFontDir = /home/aliyss/Documents/fonts;
+    catFontSource =
+      if builtins.pathExists (catFontDir + "/Inter-Regular.ttf")
+      then catFontDir
+      else null;
+
     # The face packages installed from the unified font folder. Built here, at
     # the flake root, so the relative `./packages/...` path resolves against the
     # flake source; the NixOS and Home Manager font modules consume the result
     # and only decide where the faces go (modules/fonts/README.md).
     fontPackages = {
       local = pkgs.callPackage ./packages/fonts { src = inputs.localFonts; };
-      cat = pkgs.callPackage ./packages/cat-font { src = inputs.catFont; };
+      cat =
+        if catFontSource == null
+        then null
+        else pkgs.callPackage ./packages/cat-font { src = catFontSource; };
     };
 
     # LLM (llama-cpp) is unified in modules/profiles/llm.nix — CUDA on bequitta, Vulkan on blisspla

@@ -10,13 +10,13 @@ let
 in
 stdenv.mkDerivation rec {
   pname = "adobe-fonts-${builtins.concatStringsSep "-" allKitIds}";
-  version = "2026-09-22";
+  version = "2026-12-14";
 
   # Fixed-output derivation – fetches from Adobe at build time (license requires fetch, not vendor).
   # To update when Adobe rotates af/ hashes: ./update.sh whl2slc  or  nix build --rebuild (copy expected hash).
   outputHashAlgo = "sha256";
   outputHashMode = "recursive";
-  outputHash = "sha256-nlFms1MvqUpJd2vY6Z2jIm7Jvt1VTnC9RCfthA9Fr40=";
+  outputHash = "sha256-7w00kFB+aGqBb3UqoO+JxBE2kTxqKroQGOzUcIj4VYU=";
 
   nativeBuildInputs = [ curl cacert pythonWithFonts ];
 
