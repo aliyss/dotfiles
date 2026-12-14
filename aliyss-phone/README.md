@@ -172,6 +172,33 @@ repo's README.
 The engine is consumed as the `aliyss-android-settings` flake input (pinned in
 `flake.lock`), exactly like `aliyss-android-pkgs` — no `--impure` switch needed.
 
+## Wi-Fi proxy (`scripts/wifi-proxy.sh`)
+
+Set or clear the phone's HTTP proxy from the shell —
+`~/.config/aliyss-phone/scripts/wifi-proxy.sh` (needs root, uses KernelSU's
+`su` like `clear-homeless-shelter.sh`):
+
+```sh
+wifi-proxy.sh on 10.0.0.5:8080                        # host:port (port only => 127.0.0.1)
+wifi-proxy.sh on 10.0.0.5:8080 localhost,127.0.0.1   # + optional exclusion list
+wifi-proxy.sh status                                  # what is set
+wifi-proxy.sh off                                     # clear (`http_proxy :0`, not `delete`)
+```
+
+It writes `Settings.Global.http_proxy`, the value ConnectivityService uses for
+every network that has no proxy of its own — so it covers the Wi-Fi the phone is
+on (and mobile data). The **per-network** proxy in the Wi-Fi network's own
+settings is a different value, kept in `WifiConfigStore.xml`, and cannot be
+written from a shell — use the Settings UI when you need per-network scope.
+Whether an app honours the system proxy is up to the app.
+
+A proxy that should always be on is better declared in
+the `aliyss.androidSettings.props` block above (re-applied on every switch):
+
+```nix
+aliyss.androidSettings.props."global.http_proxy" = "10.0.0.5:8080";
+```
+
 ## SSH Shortcuts
 
 The phone is accessible via Tailscale at:

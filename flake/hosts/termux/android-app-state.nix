@@ -12,17 +12,21 @@
   "ai.polycam" = {
     notifications.enabled = false;
   };
-  "ani.aayush262.dartotsu" = { };
-  "app.deglaze.prod" = {
-    notifications.enabled = false;
+  "ani.aayush262.dartotsu" = {
+    appops.MANAGE_EXTERNAL_STORAGE = "allow";
   };
-  "app.linear" = {
+  "app.deglaze.prod" = {
     notifications.enabled = false;
   };
   "app.revanced.manager.flutter" = {
     notifications.enabled = true;
   };
   "app.secanda.www" = {
+    notifications.enabled = false;
+  };
+  "ch.abraxas.parksmartbs" = {
+    permissions."android.permission.ACCESS_FINE_LOCATION" = "allow";
+    permissions."android.permission.ACCESS_COARSE_LOCATION" = "allow";
     notifications.enabled = false;
   };
   "ch.admin.swisstopo" = {
@@ -39,6 +43,7 @@
     notifications.enabled = false;
   };
   "ch.migros.app" = {
+    permissions."android.permission.CAMERA" = "allow";
     notifications.enabled = true;
   };
   "ch.pocketpc.nearbyglasses" = {
@@ -58,15 +63,20 @@
     notifications.enabled = false;
   };
   "ch.threema.app" = {
-    notifications.enabled = false;
+    notifications.enabled = true;
   };
   "ch.viac.vorsorge3a" = { };
   "ch.wohnungssuche.wohnungssuche_app" = { };
+  "co.hinge.app" = {
+    permissions."android.permission.ACCESS_FINE_LOCATION" = "allow";
+    permissions."android.permission.ACCESS_COARSE_LOCATION" = "allow";
+    notifications.enabled = true;
+  };
   "com.Slack" = {
     notifications.enabled = false;
   };
   "com.Splitwise.SplitwiseMobile" = {
-    notifications.enabled = false;
+    notifications.enabled = true;
   };
   "com.abdurazaaqmohammed.AntiSplit" = { };
   "com.app.tgtg" = {
@@ -79,18 +89,16 @@
     notifications.enabled = false;
   };
   "com.chair.infinityblade" = { };
-  "com.citypop.app" = {
-    notifications.enabled = false;
-  };
   "com.darkempire78.opencalculator" = { };
   "com.deniscerri.ytdl" = {
-    notifications.enabled = false;
+    notifications.enabled = true;
   };
   "com.dergoogler.mmrl" = {
     notifications.enabled = false;
   };
   "com.discord" = {
     permissions."android.permission.READ_MEDIA_VISUAL_USER_SELECTED" = "allow";
+    permissions."android.permission.CAMERA" = "allow";
     notifications.enabled = true;
   };
   "com.emanuelef.remote_capture" = {
@@ -148,6 +156,7 @@
   "com.gamma.scan" = { };
   "com.ghisler.android.TotalCommander" = {
     notifications.enabled = false;
+    appops.MANAGE_EXTERNAL_STORAGE = "allow";
   };
   "com.github.android" = {
     notifications.enabled = true;
@@ -157,10 +166,12 @@
     notifications.enabled = false;
   };
   "com.google.android.apps.adm" = {
-    notifications.enabled = false;
+    permissions."android.permission.ACCESS_FINE_LOCATION" = "allow";
+    permissions."android.permission.ACCESS_COARSE_LOCATION" = "allow";
+    notifications.enabled = true;
   };
   "com.google.android.apps.books" = {
-    notifications.enabled = false;
+    notifications.enabled = true;
   };
   "com.google.android.apps.chromecast.app" = {
     notifications.enabled = false;
@@ -178,12 +189,13 @@
     notifications.enabled = false;
   };
   "com.google.android.apps.magazines" = {
-    notifications.enabled = false;
+    notifications.enabled = true;
   };
   "com.google.android.apps.tasks" = {
     notifications.enabled = false;
   };
   "com.google.android.apps.translate" = {
+    permissions."android.permission.RECORD_AUDIO" = "allow";
     notifications.enabled = false;
   };
   "com.google.android.apps.walletnfcrel" = {
@@ -198,6 +210,7 @@
     notifications.enabled = false;
   };
   "com.google.ar.lens" = { };
+  "com.ib3port.game" = { };
   "com.instagram.android" = {
     notifications.enabled = false;
   };
@@ -208,9 +221,6 @@
     notifications.enabled = false;
   };
   "com.knudge.me" = {
-    notifications.enabled = false;
-  };
-  "com.lemon.lvoverseas" = {
     notifications.enabled = false;
   };
   "com.linkedin.android" = {
@@ -225,22 +235,18 @@
   "com.metrolist.music" = {
     notifications.enabled = true;
   };
-  "com.microsoft.office.excel" = {
-    notifications.enabled = true;
-  };
   "com.microsoft.office.outlook" = {
     notifications.enabled = true;
   };
-  "com.microsoft.office.word" = {
+  "com.microsoft.skydrive" = {
     notifications.enabled = true;
-  };
-  "com.microsoft.teams" = {
-    notifications.enabled = false;
   };
   "com.nianticlabs.scaniverse" = {
     notifications.enabled = false;
   };
   "com.niksoftware.snapseed" = {
+    permissions."android.permission.READ_MEDIA_VISUAL_USER_SELECTED" = "allow";
+    permissions."android.permission.ACCESS_MEDIA_LOCATION" = "allow";
     notifications.enabled = false;
   };
   "com.nuvio.app" = {
@@ -257,12 +263,20 @@
   "com.rubenmayayo.lemmy" = {
     notifications.enabled = false;
   };
+  "com.ryan.anymex" = {
+    notifications.enabled = true;
+    appops.MANAGE_EXTERNAL_STORAGE = "allow";
+    appops.REQUEST_INSTALL_PACKAGES = "allow";
+  };
   "com.snapchat.android" = {
-    notifications.enabled = false;
+    permissions."android.permission.CAMERA" = "allow";
+    permissions."android.permission.RECORD_AUDIO" = "allow";
+    permissions."android.permission.READ_CONTACTS" = "allow";
+    notifications.enabled = true;
   };
   "com.ssaurel.nfcreader" = { };
   "com.stremio.one" = {
-    notifications.enabled = false;
+    notifications.enabled = true;
   };
   "com.sukisu.ultra" = {
     notifications.enabled = true;
@@ -271,7 +285,7 @@
     notifications.enabled = false;
   };
   "com.tailscale.ipn" = {
-    notifications.enabled = false;
+    notifications.enabled = true;
   };
   "com.termux" = {
     permissions."android.permission.READ_MEDIA_VISUAL_USER_SELECTED" = "allow";
@@ -281,6 +295,8 @@
     permissions."android.permission.WRITE_EXTERNAL_STORAGE" = "allow";
     permissions."android.permission.ACCESS_MEDIA_LOCATION" = "allow";
     notifications.enabled = true;
+    appops.MANAGE_EXTERNAL_STORAGE = "allow";
+    appops.RUN_ANY_IN_BACKGROUND = "allow";
   };
   "com.termux.api" = {
     permissions."android.permission.READ_MEDIA_VISUAL_USER_SELECTED" = "allow";
@@ -291,8 +307,13 @@
     permissions."android.permission.ACCESS_MEDIA_LOCATION" = "allow";
     notifications.enabled = true;
     notifications.listeners = [ "com.termux.api/com.termux.api.apis.NotificationListAPI$NotificationService" ];
+    appops.MANAGE_EXTERNAL_STORAGE = "allow";
   };
   "com.tsng.hidemyapplist" = { };
+  "com.ttxapps.onesyncv2" = {
+    notifications.enabled = false;
+    appops.MANAGE_EXTERNAL_STORAGE = "allow";
+  };
   "com.ubs.Paymit.android" = {
     permissions."android.permission.ACCESS_FINE_LOCATION" = "allow";
     permissions."android.permission.ACCESS_COARSE_LOCATION" = "allow";
@@ -303,11 +324,16 @@
   };
   "com.ubs.swidK2Y.android" = {
     permissions."android.permission.CAMERA" = "allow";
-    notifications.enabled = false;
+    notifications.enabled = true;
+  };
+  "com.ubs.swidKXJ.android" = {
+    permissions."android.permission.CAMERA" = "allow";
+    notifications.enabled = true;
   };
   "com.urbandroid.sleep" = {
     permissions."android.permission.ACTIVITY_RECOGNITION" = "allow";
     notifications.enabled = true;
+    appops.SYSTEM_ALERT_WINDOW = "allow";
   };
   "com.valvesoftware.android.steam.community" = {
     notifications.enabled = false;
@@ -355,24 +381,11 @@
     permissions."android.permission.READ_CONTACTS" = "allow";
     notifications.enabled = false;
     notifications.listeners = [ "de.mm20.launcher2.release/de.mm20.launcher2.notifications.NotificationService" ];
+    appops.MANAGE_EXTERNAL_STORAGE = "allow";
   };
   "dev.imranr.obtainium" = {
     notifications.enabled = false;
   };
-  "droom.sleepIfUCan" = {
-    notifications.enabled = false;
-  };
-  "eu.kanade.tachiyomi.animeextension.en.allanime" = { };
-  "eu.kanade.tachiyomi.animeextension.en.allanimechi" = { };
-  "eu.kanade.tachiyomi.animeextension.en.anikage" = { };
-  "eu.kanade.tachiyomi.animeextension.en.anilist" = { };
-  "eu.kanade.tachiyomi.animeextension.en.animenosub" = { };
-  "eu.kanade.tachiyomi.animeextension.en.animepahe" = { };
-  "eu.kanade.tachiyomi.animeextension.en.aniwatch" = { };
-  "eu.kanade.tachiyomi.animeextension.en.aniwave" = { };
-  "eu.kanade.tachiyomi.animeextension.en.kaido" = { };
-  "eu.kanade.tachiyomi.animeextension.en.miruro" = { };
-  "eu.kanade.tachiyomi.animeextension.en.nineanimetv" = { };
   "gr.nikolasspyr.integritycheck" = { };
   "io.element.android.x" = {
     notifications.enabled = false;
@@ -383,6 +396,12 @@
   "io.keybase.ossifrage" = {
     notifications.enabled = false;
   };
+  "it.savee.app" = {
+    notifications.enabled = false;
+  };
+  "md.obsidian" = {
+    appops.MANAGE_EXTERNAL_STORAGE = "allow";
+  };
   "me.kavishdevar.librepods" = {
     permissions."android.permission.ANSWER_PHONE_CALLS" = "allow";
     permissions."android.permission.BLUETOOTH_CONNECT" = "allow";
@@ -392,7 +411,8 @@
     notifications.enabled = true;
   };
   "neth.iecal.curbox" = {
-    notifications.enabled = false;
+    notifications.enabled = true;
+    appops.SYSTEM_ALERT_WINDOW = "allow";
   };
   "org.adaway" = {
     notifications.enabled = false;
@@ -401,22 +421,33 @@
     permissions."android.permission.ACCESS_FINE_LOCATION" = "allow";
     permissions."android.permission.ACCESS_COARSE_LOCATION" = "allow";
     permissions."android.permission.CAMERA" = "allow";
+    permissions."android.permission.READ_MEDIA_AUDIO" = "allow";
+    permissions."android.permission.RECORD_AUDIO" = "allow";
     notifications.enabled = true;
+    appops.REQUEST_INSTALL_PACKAGES = "allow";
   };
+  "org.nixgame.ruler" = { };
   "org.proninyaroslav.libretorrent" = {
-    notifications.enabled = false;
+    notifications.enabled = true;
   };
   "org.telegram.messenger" = {
     notifications.enabled = false;
   };
   "org.thoughtcrime.securesms" = {
-    notifications.enabled = false;
+    permissions."android.permission.READ_MEDIA_VISUAL_USER_SELECTED" = "allow";
+    permissions."android.permission.CAMERA" = "allow";
+    permissions."android.permission.RECORD_AUDIO" = "allow";
+    notifications.enabled = true;
+    appops.SCHEDULE_EXACT_ALARM = "allow";
   };
   "org.torproject.android" = {
-    notifications.enabled = false;
+    notifications.enabled = true;
   };
   "org.videolan.vlc" = {
     notifications.enabled = false;
+    appops.MANAGE_EXTERNAL_STORAGE = "allow";
+    appops.WRITE_SETTINGS = "allow";
+    appops.SYSTEM_ALERT_WINDOW = "allow";
   };
   "tk.glucodata" = {
     permissions."android.permission.NEARBY_WIFI_DEVICES" = "allow";
@@ -426,6 +457,10 @@
     permissions."android.permission.BLUETOOTH_ADVERTISE" = "allow";
     permissions."android.permission.BLUETOOTH_SCAN" = "allow";
     notifications.enabled = true;
+    appops.SYSTEM_ALERT_WINDOW = "allow";
+  };
+  "video.downloader.videodownloader" = {
+    notifications.enabled = false;
   };
   "za.co.lukestonehm.logicaldefence" = { };
 }

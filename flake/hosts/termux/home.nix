@@ -50,8 +50,10 @@ in
 
   # Android apps installed declaratively from aliyss-android-pkgs (the module
   # comes from that flake homeManagerModules). Every third-party app on the
-  # phone that the flake can build, by app-id: an app already installed is
-  # left alone (no rebuild, no reinstall), a removed id gets uninstalled.
+  # phone, by app-id: an app already installed is left alone (no rebuild, no
+  # reinstall), packaged by the flake or not, and a removed id gets uninstalled.
+  # So an app the flake has no package for can still be declared for its state,
+  # but update-home cannot restore it once it is uninstalled.
   aliyss.androidPkgs = {
     enable = true;
 
@@ -91,6 +93,8 @@ in
     disabledApps = [
       "com.nothing.ntessentialspace"
       "com.nothing.ntessentialrecorder"
+      # Play's supervision component, disabled on the phone.
+      "com.google.android.gms.supervision"
       # Replaced by the key-remap hook (its background listener would race
       # the hook for the same key events). Re-enable with enable-app if ever
       # needed: android-settings enable-app io.github.sds100.keymapper
@@ -104,7 +108,6 @@ in
     hooks = [
       "battery-low"
       "night-dnd"
-      "night-dark"
       # Keeps the Nix chroot carrying the inet group: without it every lookup
       # inside the chroot fails (git/ssh/curl cannot resolve) - see the hook.
       "chroot-dns"
@@ -125,10 +128,6 @@ in
         NIGHT_START = "23:00";
         NIGHT_END = "07:00";
         DND_MODE = "alarms";
-      };
-      "night-dark" = {
-        NIGHT_START = "22:00";
-        NIGHT_END = "07:00";
       };
       "key-remap" = {
         SCANCODE = "00fa";
