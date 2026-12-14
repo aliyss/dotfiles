@@ -64,8 +64,13 @@ final: prev: let
         --compressed \
         "$SITEURL/$DOWNLOADID")
       echo "resolveurl is $RESOLVEURL"
+      # --http1.1: the CDN resets HTTP/2 streams mid-download (error 92), so
+      # force HTTP/1.1. --retry-all-errors also retries a dropped connection,
+      # not just the transient HTTP codes.
       curl \
-        --retry 3 --retry-delay 3 \
+        --http1.1 \
+        --retry 5 --retry-delay 5 --retry-all-errors \
+        --fail --location \
         --header "Upgrade-Insecure-Requests: 1" \
         --header "$USERAGENT" \
         --header "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8" \

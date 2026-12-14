@@ -17,6 +17,12 @@
         "cache.forall.systems:5PmD7QO4MSF8YgyRZtkSGXRDo96H3bybIf2SsQh8ScI="
         "hyprland.cachix.org-1:a7pgxzMz7+chwVL3/pzj6jIBMioiJM7ypFP8PwtkuGc="
       ];
+      # flake.nix's nixConfig adds the same substituter keys, but Nix drops a
+      # client-set public key with "not a trusted user", so the user's own
+      # builds (home-manager) could not use those caches. Trust the admins.
+      trusted-users = [
+        "@wheel"
+      ];
     };
     registry.nixpkgs.flake = inputs.nixpkgs;
     nixPath = ["nixpkgs=${inputs.nixpkgs}"];
