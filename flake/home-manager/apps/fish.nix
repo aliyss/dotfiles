@@ -80,10 +80,13 @@ let
   };
 
   desktopAliases = {
-    update-system = "$HOME/.config/flake/update-system";
-    ubequitta = "$HOME/.config/flake/update-system -s bequitta";
-    ublade = "$HOME/.config/flake/update-system -s blade";
-    update-home = "home-manager switch --flake ~/.config/flake#aliyss";
+    update-system = "$HOME/.config/flake/scripts/update-system";
+    ubequitta = "$HOME/.config/flake/scripts/update-system -s bequitta";
+    ublade = "$HOME/.config/flake/scripts/update-system -s blade";
+    # The two font path: inputs are hashed copies in flake.lock, so a redrawn
+    # face stays at the old bytes until the lock moves - re-lock before the
+    # switch, or an edited font never reaches fontconfig/Wine.
+    update-home = "nix flake update --flake ~/.config/flake localFonts catFont; home-manager switch --flake ~/.config/flake#aliyss";
     upgrade-flake = "nix flake update --flake ~/.config/flake";
     start-camera = "scrcpy --video-source=camera --no-audio --camera-id=1 --v4l2-sink=/dev/video0 --no-video-playback";
     bw-unlock = "export BW_SESSION=$(command bw unlock --raw)";

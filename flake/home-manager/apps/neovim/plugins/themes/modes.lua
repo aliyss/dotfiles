@@ -1,10 +1,10 @@
 require("modes").setup({
 	colors = {
 		bg = "", -- Optional bg param, defaults to Normal hl group
-		copy = "#f5c359",
-		delete = "#c75c6a",
-		insert = "#78ccc5",
-		visual = "#e0a19e",
+		copy = "#FACC15",
+		delete = "#EF4444",
+		insert = "#14B8A6",
+		visual = "#D97706",
 	},
 
 	-- Set opacity for cursorline and number background

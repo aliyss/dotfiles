@@ -1,157 +1,182 @@
 rec {
-  # ─── Oxocarbon (IBM Carbon) palette ──────────────────────────────
-  # Derived from nyoom-engineering/oxocarbon.nvim
-  # "centered around a vibrant set of blues, combined with an industrial set of grays"
+  # ─── Warm Obsidian (Oxocarbon-inspired) palette ──────────────────
+  # Deep obsidian neutrals with amber/gold accents.
+  # This file is the single source of truth: every tool theme is generated
+  # from the palette + semantic tokens below.
 
-  palette = {
+  palette = rec {
     # UI surfaces (dark)
-    base      = "#161616";
-    mantle    = "#262626";
-    crust     = "#161616";
-    surface0  = "#2a2a2a";
-    surface1  = "#404040";
-    surface2  = "#5c5c5c";
-    overlay0  = "#6c6c6c";
-    overlay1  = "#8a8a8a";
-    overlay2  = "#a8a8a8";
+    base      = "#181612";  # main canvas / editor background
+    mantle    = "#26231D";  # elevated cards, sidebars, floating windows
+    crust     = "#181612";
+    surface0  = "#26231D";  # elevated surface
+    surface1  = "#3B362D";  # borders, dividers, selection
+    surface2  = "#6E6656";  # dim UI chrome
+    overlay0  = "#8C8270";  # comments, line numbers, muted text
+    overlay1  = "#C7BFA8";  # secondary labels, inactive tabs
+    overlay2  = "#F4EFE6";  # near-foreground
 
     # Text
-    text      = "#d0d0d0";
-    subtext0  = "#d0d0d0";
-    subtext1  = "#f0f0f0";
+    text      = "#F4EFE6";  # primary body text
+    subtext0  = "#C7BFA8";  # secondary text
+    subtext1  = "#FAF7F2";  # high-emphasis text
 
-    # oxocarbon accent colors (base07-base15)
-    teal      = "#08bdba";
-    sky       = "#3ddbd9";
-    blue      = "#78a9ff";
-    sapphire  = "#33b1ff";
-    red       = "#ee5396";
-    pink      = "#ff7eb6";
-    green     = "#42be65";
-    mauve     = "#be95ff";
-    peach     = "#82cfff";
-    yellow    = "#82cfff";
+    # Accents (warm)
+    gold      = "#EAB308";  # primary CTA, active borders, functions, properties
+    yellow    = "#FACC15";  # string literals, focus rings, hover highlights
+    amber     = "#D97706";  # keywords, warnings
+    rust      = "#EA580C";  # numbers, booleans, parameters
+    teal      = "#14B8A6";  # operators, success, git additions, cool anchor
+    crimson   = "#EF4444";  # errors, destructive actions, git deletions
 
-    # Aliases for catppuccin compat (mapped to closest oxocarbon)
-    maroon    = "#ee5396";
-    flamingo  = "#ff7eb6";
-    rosewater = "#ff7eb6";
-    lavender  = "#be95ff";
+    # Diff backgrounds (subtle warm tints, still legible on transparency)
+    diffAddBg    = "#1B2A26";
+    diffDeleteBg = "#2A1B1B";
+    diffChangeBg = "#2A2416";
+    diffTextBg   = "#3B362D";
 
-    # Light variant
-    base-light      = "#ffffff";
-    mantle-light    = "#f0f0f0";
-    crust-light     = "#e0e0e0";
-    surface0-light  = "#d0d0d0";
-    surface1-light  = "#c0c0c0";
-    surface2-light  = "#b0b0b0";
-    overlay0-light  = "#a0a0a0";
-    overlay1-light  = "#909090";
-    overlay2-light  = "#808080";
+    # ── Back-compat aliases ────────────────────────────────────────
+    # Renderers in lib/themes/* still use the old oxocarbon token names.
+    # They are now remapped onto the warm palette so a single change here
+    # re-themes every generated app theme.
+    blue      = gold;
+    sky       = yellow;
+    sapphire  = amber;
+    red       = crimson;
+    pink      = yellow;
+    green     = teal;
+    mauve     = amber;
+    peach     = rust;
+    maroon    = crimson;
+    flamingo  = rust;
+    rosewater = rust;
+    lavender  = amber;
 
-    text-light      = "#161616";
-    subtext0-light  = "#262626";
-    subtext1-light  = "#404040";
+    # Light variant (warm paper)
+    base-light      = "#FAF7F2";
+    mantle-light    = "#F4EFE6";
+    crust-light     = "#EDE7DA";
+    surface0-light  = "#E8E0D0";
+    surface1-light  = "#D8CEBB";
+    surface2-light  = "#B8AE9A";
+    overlay0-light  = "#8C8270";
+    overlay1-light  = "#6E6656";
+    overlay2-light  = "#4A4438";
 
-    teal-light      = "#08bdba";
-    sky-light       = "#3ddbd9";
-    blue-light      = "#78a9ff";
-    sapphire-light  = "#33b1ff";
-    red-light       = "#ee5396";
-    pink-light      = "#ff7eb6";
-    green-light     = "#42be65";
-    mauve-light     = "#be95ff";
-    peach-light     = "#82cfff";
-    yellow-light    = "#82cfff";
-    maroon-light    = "#ee5396";
-    flamingo-light  = "#ff7eb6";
-    rosewater-light = "#ff7eb6";
-    lavender-light  = "#be95ff";
+    text-light      = "#181612";
+    subtext0-light  = "#3B362D";
+    subtext1-light  = "#26231D";
+
+    gold-light      = "#A16207";
+    yellow-light    = "#CA8A04";
+    amber-light     = "#B45309";
+    rust-light      = "#C2410C";
+    teal-light      = "#0F766E";
+    crimson-light   = "#DC2626";
+
+    diffAddBg-light    = "#DCF5EE";
+    diffDeleteBg-light = "#FBE3E3";
+    diffChangeBg-light = "#F7EFD8";
+    diffTextBg-light   = "#E8E0D0";
+
+    # Light aliases
+    blue-light      = gold-light;
+    sky-light       = yellow-light;
+    sapphire-light  = amber-light;
+    red-light       = crimson-light;
+    pink-light      = yellow-light;
+    green-light     = teal-light;
+    mauve-light     = amber-light;
+    peach-light     = rust-light;
+    maroon-light    = crimson-light;
+    flamingo-light  = rust-light;
+    rosewater-light = rust-light;
+    lavender-light  = amber-light;
   };
 
   # ─── Semantic token mappings ─────────────────────────────────────
-  # Mapped to match oxocarbon's actual usage frequency:
-  #   blue #78a9ff >> cyan #3ddbd9 ≈ pink #ee5396 ≈ purple #be95ff
-  #   >> teal #08bdba ≈ light blue #82cfff >> green #42be65
+  # Matches the palette's stated roles: gold is the dominant accent,
+  # amber for keywords/warnings, yellow for strings, rust for numbers,
+  # teal as the cool anchor for operators/success.
 
   semantic = rec {
     # UI
-    primary   = palette.blue;     # blue is oxocarbon's dominant accent
-    secondary = palette.sky;      # cyan secondary
-    accent    = palette.teal;     # teal for tertiary accent
+    primary   = palette.gold;
+    secondary = palette.yellow;
+    accent    = palette.teal;
 
-    error     = palette.red;
-    warning   = palette.mauve;    # oxocarbon uses purple for warnings
-    success   = palette.teal;     # oxocarbon uses teal for diffs/success
-    info      = palette.blue;
+    error     = palette.crimson;
+    warning   = palette.amber;
+    success   = palette.teal;
+    info      = palette.gold;
 
     text         = palette.text;
     textMuted    = palette.overlay0;
-    textSubtle   = palette.surface2;
+    textSubtle   = palette.overlay1;
 
     background         = "none";
     backgroundPanel    = "none";
     backgroundElement  = "none";
     backgroundHover    = palette.surface0;
 
-    border       = palette.surface0;
-    borderActive = palette.surface1;
+    border       = palette.surface1;
+    borderActive = palette.gold;
     borderSubtle = palette.surface0;
 
     # Diff
-    diffAdded             = palette.teal;     # matches oxocarbon DiffAdded = base07
-    diffRemoved           = palette.red;      # matches oxocarbon DiffRemoved = base10
+    diffAdded             = palette.teal;
+    diffRemoved           = palette.crimson;
     diffContext           = palette.overlay0;
-    diffHunkHeader        = palette.overlay1;
+    diffHunkHeader        = palette.amber;
     diffHighlightAdded    = palette.teal;
-    diffHighlightRemoved  = palette.red;
-    diffAddedBg           = "none";
-    diffRemovedBg         = "none";
-    diffContextBg         = "none";
-    diffLineNumber        = palette.surface2;
-    diffAddedLineNumberBg = "none";
-    diffRemovedLineNumberBg = "none";
+    diffHighlightRemoved  = palette.crimson;
+    diffAddedBg           = palette.diffAddBg;
+    diffRemovedBg         = palette.diffDeleteBg;
+    diffContextBg         = palette.mantle;
+    diffLineNumber        = palette.overlay0;
+    diffAddedLineNumberBg = palette.diffAddBg;
+    diffRemovedLineNumberBg = palette.diffDeleteBg;
 
     # Markdown
     markdownText           = palette.text;
-    markdownHeading        = palette.red;      # oxocarbon: markdownH1 = base10
-    markdownLink           = palette.blue;
-    markdownLinkText       = palette.mauve;    # oxocarbon: markdownUrl = base14
-    markdownCode           = palette.green;
+    markdownHeading        = palette.gold;
+    markdownLink           = palette.teal;
+    markdownLinkText       = palette.amber;
+    markdownCode           = palette.yellow;
     markdownBlockQuote     = palette.overlay0;
-    markdownEmph           = palette.red;
-    markdownStrong         = palette.text;
-    markdownHorizontalRule = palette.overlay0;
-    markdownListItem       = palette.sky;      # oxocarbon: markdownListMarker = base08
-    markdownListEnumeration = palette.sky;
-    markdownImage          = palette.blue;
-    markdownImageText      = palette.mauve;
-    markdownCodeBlock      = palette.text;
+    markdownEmph           = palette.amber;
+    markdownStrong         = palette.subtext1;
+    markdownHorizontalRule = palette.surface1;
+    markdownListItem       = palette.gold;
+    markdownListEnumeration = palette.gold;
+    markdownImage          = palette.teal;
+    markdownImageText      = palette.amber;
+    markdownCodeBlock      = palette.yellow;
 
-    # Syntax (mirroring oxocarbon's actual highlight assignments)
-    syntaxComment      = palette.surface2;    # base03
-    syntaxKeyword      = palette.blue;        # base09 — oxocarbon's most-used color
-    syntaxFunction     = palette.pink;        # base12 — oxocarbon @function
-    syntaxVariable     = palette.text;        # base04 — oxocarbon uses text color
-    syntaxString       = palette.mauve;       # base14 — oxocarbon String
-    syntaxNumber       = palette.peach;       # base15 — oxocarbon Number
-    syntaxType         = palette.blue;        # base09
-    syntaxOperator     = palette.blue;        # base09
-    syntaxPunctuation  = palette.sky;         # base08
+    # Syntax
+    syntaxComment      = palette.overlay0;
+    syntaxKeyword      = palette.amber;
+    syntaxFunction     = palette.gold;
+    syntaxVariable     = palette.text;
+    syntaxString       = palette.yellow;
+    syntaxNumber       = palette.rust;
+    syntaxType         = palette.gold;
+    syntaxOperator     = palette.teal;
+    syntaxPunctuation  = palette.overlay1;
 
     # Neovim extras
-    neovimMarkviewHeading1 = { bg = palette.surface0; fg = palette.red; };
-    neovimMarkviewHeading2 = { bg = palette.surface0; fg = palette.peach; };
-    neovimMarkviewHeading3 = { bg = palette.surface0; fg = palette.blue; };
-    neovimMarkviewHeading4 = { bg = palette.surface0; fg = palette.teal; };
-    neovimMarkviewHeading5 = { bg = palette.surface0; fg = palette.sapphire; };
-    neovimMarkviewHeading6 = { bg = palette.surface0; fg = palette.mauve; };
+    neovimMarkviewHeading1 = { bg = palette.surface0; fg = palette.gold; };
+    neovimMarkviewHeading2 = { bg = palette.surface0; fg = palette.yellow; };
+    neovimMarkviewHeading3 = { bg = palette.surface0; fg = palette.rust; };
+    neovimMarkviewHeading4 = { bg = palette.surface0; fg = palette.amber; };
+    neovimMarkviewHeading5 = { bg = palette.surface0; fg = palette.teal; };
+    neovimMarkviewHeading6 = { bg = palette.surface0; fg = palette.overlay1; };
 
-    neovimLspInlayHint  = palette.surface2;
-    neovimModesCopy     = palette.blue;
-    neovimModesDelete   = palette.red;
+    neovimLspInlayHint  = palette.overlay0;
+    neovimModesCopy     = palette.yellow;
+    neovimModesDelete   = palette.crimson;
     neovimModesInsert   = palette.teal;
-    neovimModesVisual   = palette.mauve;
+    neovimModesVisual   = palette.amber;
 
     herdrPanelBg  = "reset";
     herdrSurface0 = "reset";
@@ -159,18 +184,18 @@ rec {
 
   # ─── Light variant ───────────────────────────────────────────────
   semanticLight = {
-    primary   = palette.blue-light;
-    secondary = palette.sky-light;
+    primary   = palette.gold-light;
+    secondary = palette.yellow-light;
     accent    = palette.teal-light;
 
-    error     = palette.red-light;
-    warning   = palette.mauve-light;
+    error     = palette.crimson-light;
+    warning   = palette.amber-light;
     success   = palette.teal-light;
-    info      = palette.blue-light;
+    info      = palette.gold-light;
 
     text         = palette.text-light;
     textMuted    = palette.overlay0-light;
-    textSubtle   = palette.surface2-light;
+    textSubtle   = palette.overlay1-light;
 
     background         = palette.base-light;
     backgroundPanel    = palette.mantle-light;
@@ -178,45 +203,45 @@ rec {
     backgroundHover    = palette.surface0-light;
 
     border       = palette.surface0-light;
-    borderActive = palette.surface1-light;
-    borderSubtle = palette.surface0-light;
+    borderActive = palette.gold-light;
+    borderSubtle = palette.surface1-light;
 
     diffAdded             = palette.teal-light;
-    diffRemoved           = palette.red-light;
+    diffRemoved           = palette.crimson-light;
     diffContext           = palette.overlay0-light;
-    diffHunkHeader        = palette.overlay1-light;
+    diffHunkHeader        = palette.amber-light;
     diffHighlightAdded    = palette.teal-light;
-    diffHighlightRemoved  = palette.red-light;
-    diffAddedBg           = "none";
-    diffRemovedBg         = "none";
-    diffContextBg         = "none";
-    diffLineNumber        = palette.surface2-light;
-    diffAddedLineNumberBg = "none";
-    diffRemovedLineNumberBg = "none";
+    diffHighlightRemoved  = palette.crimson-light;
+    diffAddedBg           = palette.diffAddBg-light;
+    diffRemovedBg         = palette.diffDeleteBg-light;
+    diffContextBg         = palette.mantle-light;
+    diffLineNumber        = palette.overlay0-light;
+    diffAddedLineNumberBg = palette.diffAddBg-light;
+    diffRemovedLineNumberBg = palette.diffDeleteBg-light;
 
     markdownText           = palette.text-light;
-    markdownHeading        = palette.red-light;
-    markdownLink           = palette.blue-light;
-    markdownLinkText       = palette.mauve-light;
-    markdownCode           = palette.green-light;
+    markdownHeading        = palette.gold-light;
+    markdownLink           = palette.teal-light;
+    markdownLinkText       = palette.amber-light;
+    markdownCode           = palette.yellow-light;
     markdownBlockQuote     = palette.overlay0-light;
-    markdownEmph           = palette.red-light;
-    markdownStrong         = palette.text-light;
-    markdownHorizontalRule = palette.overlay0-light;
-    markdownListItem       = palette.sky-light;
-    markdownListEnumeration = palette.sky-light;
-    markdownImage          = palette.blue-light;
-    markdownImageText      = palette.mauve-light;
-    markdownCodeBlock      = palette.text-light;
+    markdownEmph           = palette.amber-light;
+    markdownStrong         = palette.subtext1-light;
+    markdownHorizontalRule = palette.surface1-light;
+    markdownListItem       = palette.gold-light;
+    markdownListEnumeration = palette.gold-light;
+    markdownImage          = palette.teal-light;
+    markdownImageText      = palette.amber-light;
+    markdownCodeBlock      = palette.yellow-light;
 
-    syntaxComment      = palette.surface2-light;
-    syntaxKeyword      = palette.blue-light;
-    syntaxFunction     = palette.pink-light;
+    syntaxComment      = palette.overlay0-light;
+    syntaxKeyword      = palette.amber-light;
+    syntaxFunction     = palette.gold-light;
     syntaxVariable     = palette.text-light;
-    syntaxString       = palette.mauve-light;
-    syntaxNumber       = palette.peach-light;
-    syntaxType         = palette.blue-light;
-    syntaxOperator     = palette.blue-light;
-    syntaxPunctuation  = palette.sky-light;
+    syntaxString       = palette.yellow-light;
+    syntaxNumber       = palette.rust-light;
+    syntaxType         = palette.gold-light;
+    syntaxOperator     = palette.teal-light;
+    syntaxPunctuation  = palette.overlay1-light;
   };
 }

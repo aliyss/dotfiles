@@ -3,5 +3,5 @@
     llm = true;
     creative = true;
   };
-  aliyss.standaloneApps = [];
+  aliyss.standaloneApps = ["heroic"];
 }

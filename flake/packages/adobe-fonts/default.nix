@@ -10,13 +10,13 @@ let
 in
 stdenv.mkDerivation rec {
   pname = "adobe-fonts-${builtins.concatStringsSep "-" allKitIds}";
-  version = "2026-09-18";
+  version = "2026-09-22";
 
   # Fixed-output derivation – fetches from Adobe at build time (license requires fetch, not vendor).
   # To update when Adobe rotates af/ hashes: ./update.sh whl2slc  or  nix build --rebuild (copy expected hash).
   outputHashAlgo = "sha256";
   outputHashMode = "recursive";
-  outputHash = "sha256-3TMC5P12MgROJdykmIn5UUtE1sQtpPpW9V3qjPQrX8Y=";
+  outputHash = "sha256-nlFms1MvqUpJd2vY6Z2jIm7Jvt1VTnC9RCfthA9Fr40=";
 
   nativeBuildInputs = [ curl cacert pythonWithFonts ];
 
@@ -112,17 +112,27 @@ stdenv.mkDerivation rec {
     mkdir -p $out/share/doc/${pname}
     cp "$TMPDIR/kit.css" $out/share/doc/${pname}/kit.css 2>/dev/null || true
     cat > $out/share/doc/${pname}/README.md <<EOF
-# Adobe Fonts – Auto Pro (kit ${kitIdStr})
+# Adobe Fonts (kit ${kitIdStr})
 
 Fetched from https://use.typekit.net/${kitIdStr}.css
-Version ${version}. Retagged to match IDML PostScriptNames (family Auto Pro, 24 styles).
+Version ${version}.
+Every family the kit publishes is installed, not just Auto Pro:
+
+* **Auto Pro** (24 styles) - retagged to the IDML PostScriptNames, i.e. family
+  "Auto Pro", which is what the InDesign/Affinity PDF-X workflow matches on.
+* **Segoe UI** (12 styles, weights 200-900 plus italics) - the font Affinity's
+  own UI asks for. Named from the kit's CSS metadata (family slug + weight +
+  style), because the Typekit web OTF ships an empty name table.
+
+Adding a font in Adobe Fonts adds its blocks to this same kit.css, so it appears
+here after a hash bump: ./update.sh ${kitIdStr}
 
 Sources:
 - CSS: https://use.typekit.net/${kitIdStr}.css
 - Fonts: https://use.typekit.net/af/.../a? (opentype)
 - IDML reference: ~/Downloads/Text d_Auto Pro_Black.idml (Resources/Fonts.xml)
 
-Installed to: \$out/share/fonts/opentype (~24 OTF)
+Installed to: \$out/share/fonts/opentype
 Also available via NixOS fonts.packages (fontconfig) and HM Wine sync to affinity prefixes.
 EOF
 
@@ -130,7 +140,7 @@ EOF
   '';
 
   meta = with lib; {
-    description = "Adobe Fonts – Auto Pro (Typekit kit ${kitIdStr}) – retagged for InDesign/Affinity IDML compatibility";
+    description = "Adobe Fonts (Typekit kit ${kitIdStr}) – Auto Pro retagged for InDesign/Affinity IDML, plus the kit's other families (Segoe UI) for the Affinity UI";
     homepage = "https://use.typekit.net/${kitIdStr}.css";
     license = licenses.unfree; # Adobe Fonts EULA – fetch at build, not redistributable via cache
     platforms = platforms.all;

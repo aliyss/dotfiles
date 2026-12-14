@@ -6,9 +6,9 @@
   #
   # Site-specific queues (server/share/credentials) are NOT hardcoded here;
   # they live under ~/Documents/printers/<name>/.env and are added at
-  # runtime via `printer-setup` (home-manager/apps/printing.nix) or
-  # `add-printer.sh` in the flake root. Credentials are never stored in the
-  # repo, only in root-owned /etc/cups/printers.conf after setup.
+  # runtime via `printer-setup` (home-manager/apps/printing.nix). Credentials
+  # are never stored in the repo, only in root-owned
+  # /etc/cups/printers.conf after setup.
   #
   # smbspool refuses to start without a parseable /etc/samba/smb.conf
   # ("Can't load /etc/samba/smb.conf - run testparm to debug it"), and on
@@ -30,5 +30,12 @@
       withStaticPPDInstall = true;
       withQt5 = false;
     })
+    # Canon imagePRESS V700/800/900 (HGKiPRESS) — UFR II / LIPSLX PPDs.
+    # Provides CNRCUPSIPRV700*.ppd (CNRCUPSIPRV700ZS = V700/800/900 UFR II,
+    # used for printerspez.edu.ds.fhnw.ch/HGKiPRESS via LPD). Generic PS
+    # works in a pinch, but this PPD exposes the finishing options
+    # (POD Deck Lite-C1, Multi-purpose Tray) required by the HGK config.
+    pkgs.canon-cups-ufr2
+    pkgs.gutenprint
   ];
 }

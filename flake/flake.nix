@@ -60,6 +60,27 @@
     # Android APK packages (used on the Termux phone): thousands of apps pinned
     # by app-id, e.g. `nix build .#com-darkempire78-opencalculator`.
     aliyss-android-pkgs.url = "github:aliyss/aliyss-android-pkgs";
+    # Local font faces (Catography, Artica, MilkyWalky, Finnegan, Myriad, ...)
+    # are proprietary blobs kept out of git by `.gitignore`
+    # (/flake/packages/fonts/*). The URL must be **absolute**: a relative
+    # `path:./packages/fonts` is resolved inside the git-filtered flake source,
+    # where the ignored blobs do not exist, so packages/fonts built an empty
+    # output. An absolute `path:` input is copied verbatim from the filesystem,
+    # ignored files included, and the lock records its narHash - which is also
+    # why `update-system` re-locks it after fonts are added or redrawn.
+    localFonts = {
+      url = "path:/home/aliyss/.config/flake/packages/fonts";
+      flake = false;
+    };
+    # The Cat face is drawn in Birdfont on top of Inter and lives in
+    # ~/Documents/fonts, outside the repo, so it is installed from there as a
+    # `path:` input - an edit in the drawing tool is all a rebuild needs.
+    # `packages/cat-font/rename.py` rewrites the name table to Cat-Regular at
+    # build time (the source still says Inter).
+    catFont = {
+      url = "path:/home/aliyss/Documents/fonts";
+      flake = false;
+    };
   };
 
   outputs = {
@@ -95,6 +116,15 @@
 
     lib = nixpkgs.lib;
 
+    # The face packages installed from the unified font folder. Built here, at
+    # the flake root, so the relative `./packages/...` path resolves against the
+    # flake source; the NixOS and Home Manager font modules consume the result
+    # and only decide where the faces go (modules/fonts/README.md).
+    fontPackages = {
+      local = pkgs.callPackage ./packages/fonts { src = inputs.localFonts; };
+      cat = pkgs.callPackage ./packages/cat-font { src = inputs.catFont; };
+    };
+
     # LLM (llama-cpp) is unified in modules/profiles/llm.nix — CUDA on bequitta, Vulkan on blisspla
     # Vulkan helper is added conditionally via the profile module; no per-host flakeside export needed.
 
@@ -117,6 +147,7 @@
         specialArgs = {
           inherit system;
           inherit inputs;
+          inherit fontPackages;
         };
         modules =
           [
@@ -130,6 +161,7 @@
         specialArgs = {
           inherit system;
           inherit inputs;
+          inherit fontPackages;
         };
         modules =
           [
@@ -143,6 +175,7 @@
         specialArgs = {
           inherit system;
           inherit inputs;
+          inherit fontPackages;
         };
         modules =
           [
@@ -164,7 +197,7 @@
         modules = [
           ./home-manager/home.nix
         ];
-        extraSpecialArgs = inputs;
+        extraSpecialArgs = inputs // {inherit fontPackages;};
       };
       # Aliyss' phone (Termux on Android, Nix via chroot). Activated on-device by
       # aliyss-phone/update-phone.sh after aliyss-phone/nix-install.sh bootstrapped Nix.
@@ -173,7 +206,7 @@
         modules = [
           ./hosts/termux/home.nix
         ];
-        extraSpecialArgs = inputs;
+        extraSpecialArgs = inputs // {inherit fontPackages;};
       };
     };
   };

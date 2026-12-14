@@ -143,11 +143,11 @@ in {
       --card-border-color: rgba(255, 255, 255, 0.1) !important;
 
       /* Functional Color Mappings */
-      --background-color-box-info: rgba(120, 169, 255, 0.1) !important;
-      --background-color-critical: rgba(238, 83, 150, 0.1) !important;
-      --background-color-information: rgba(120, 169, 255, 0.1) !important;
-      --background-color-success: rgba(66, 190, 101, 0.1) !important;
-      --background-color-warning: rgba(130, 207, 255, 0.1) !important;
+      --background-color-box-info: rgba(234, 179, 8, 0.1) !important;
+      --background-color-critical: rgba(239, 68, 68, 0.1) !important;
+      --background-color-information: rgba(234, 179, 8, 0.1) !important;
+      --background-color-success: rgba(20, 184, 166, 0.1) !important;
+      --background-color-warning: rgba(217, 119, 6, 0.1) !important;
       --background-color-list-item-hover: rgba(255, 255, 255, 0.1) !important;
       --background-color-overlay: rgba(0, 0, 0, 0.5) !important;
 

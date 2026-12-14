@@ -7,11 +7,20 @@
 
   # Generic SMB print queue setup. Site config lives under
   # ~/Documents/printers/<site>/.env so the repo stays free of site data.
-  # Expected vars in .env:
-  #   PRINTER_SERVER="print.example.com"
-  #   PRINTER_SHARE="queue.example.com"
-  #   PRINTER_DESC="Example queue (HP LaserJet 700 M712)"
-  # Credentials are prompted and stored only in root-owned /etc/cups/printers.conf.
+  #
+  # Usage: printer-setup [site] [username]
+  #   - no site: pick from the configured sites
+  #   - username is prompted when it is not the second argument
+  #   - password is always prompted (never read from .env) and ends up only in
+  #     root-owned /etc/cups/printers.conf
+  #
+  # .env keys:
+  #   PRINTER_SERVER="print.example.com"   required
+  #   PRINTER_SHARE="queue.example.com"    required, also the CUPS queue name
+  #   PRINTER_DESC="..."                   optional, defaults to PRINTER_SHARE
+  #
+  # The PPD is the hplip HP LaserJet 700 M712 PS PPD; change this function if a
+  # queue needs another model.
   printSetup = pkgs.writeShellScriptBin "printer-setup" ''
     set -euo pipefail
 
@@ -119,6 +128,79 @@
     done
   '';
 
+  # Firefox prints a PDF by re-drawing every page through pdf.js: that
+  # rasterises the text and adds its own fit-to-page scaling (Mozilla bugs
+  # 811002 / 866574).  The queue also defaulted to Letter, so an A4 sheet was
+  # scaled a second time by pdftopdf (verified: 841.89x595.28 -> 612x792,
+  # "scaling pages to fit").  Handing the PDF straight to CUPS keeps it A4,
+  # 100 %, vector text and the chosen ProRes 1200 resolution.
+  printPdf = pkgs.writeShellScriptBin "print-pdf" ''
+    set -euo pipefail
+
+    queue="''${PRINTER:-BA14EP30001}"
+    # The HGK typography sheets are A4 landscape; -p switches to portrait.
+    orientation=4
+    quality="ProRes1200"
+
+    usage() {
+      cat >&2 <<'EOF'
+    usage: print-pdf [-d queue] [-p|-l] file.pdf
+
+      -d queue   CUPS queue (default: BA14EP30001, or $PRINTER)
+      -p         portrait
+      -l         landscape (default)
+
+    A4, 100 % scale, no fit-to-page, ProRes 1200.  This sends the PDF to CUPS
+    unchanged; printing it from Firefox rasterises and rescales it first.
+    EOF
+    }
+
+    while [ $# -gt 0 ]; do
+      case "$1" in
+        -d) [ $# -ge 2 ] || { usage; exit 2; }; queue="$2"; shift 2 ;;
+        -p) orientation=3; shift ;;
+        -l) orientation=4; shift ;;
+        -h|--help) usage; exit 0 ;;
+        --) shift; break ;;
+        -*) echo "print-pdf: unknown option: $1" >&2; usage; exit 2 ;;
+        *) break ;;
+      esac
+    done
+
+    if [ $# -ne 1 ]; then
+      usage
+      exit 2
+    fi
+    file="$1"
+
+    if [ ! -r "$file" ]; then
+      echo "print-pdf: cannot read $file" >&2
+      exit 1
+    fi
+    case "$file" in
+      *.pdf|*.PDF) ;;
+      *) echo "print-pdf: $file is not a PDF" >&2; exit 2 ;;
+    esac
+
+    args=(
+      -d "$queue"
+      -o media=A4
+      -o print-scaling=none
+      -o "orientation-requested=$orientation"
+    )
+
+    case "$queue" in
+      BA14EP30001)
+        args+=(-o print-color-mode=monochrome -o "HPPrintQuality=$quality" -o HPEconoMode=False)
+        ;;
+      HGKiPRESS)
+        args+=(-o print-color-mode=color -o Resolution=1200 -o CNTonerSaving=False)
+        ;;
+    esac
+
+    exec ${pkgs.cups}/bin/lp "''${args[@]}" "$file"
+  '';
+
   printShares = pkgs.writeShellScriptBin "printer-shares" ''
     set -eu
 
@@ -153,7 +235,26 @@ in {
     printSetup
     printStatus
     printShares
+    printPdf
   ];
+
+  # Both campus PPDs default to Letter.  A4 is the only paper used here, and
+  # an A4 job sent to a Letter-default queue is scaled to ~94 % by pdftopdf.
+  # Set the per-user default (no root, no PPD edit); queues that are not
+  # installed yet are skipped.  print-pdf passes media=A4 explicitly anyway.
+  home.activation.cupsPaperSize = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    for q in BA14EP30001 HGKiPRESS; do
+      if ${pkgs.cups}/bin/lpstat -p "$q" >/dev/null 2>&1; then
+        ${pkgs.cups}/bin/lpoptions -p "$q" -o PageSize=A4
+        # InDesign's print script cannot set PPD options; make the quality
+        # default apply to its jobs too. print-pdf passes the same values.
+        if [ "$q" = BA14EP30001 ]; then
+          ${pkgs.cups}/bin/lpoptions -p "$q" \
+            -o HPPrintQuality=ProRes1200 -o HPEconoMode=False
+        fi
+      fi
+    done
+  '';
 
   xdg.desktopEntries = {
     printer-setup = {

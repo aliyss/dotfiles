@@ -38,6 +38,7 @@ in {
   imports = [
     ./options.nix
     ./themes/default.nix
+    ./fonts.nix
     tidalcycles-nix.homeManagerModules.default
     ./packages.nix
 
@@ -49,8 +50,8 @@ in {
     ./apps/fortivpn-import.nix
     ./apps/rdp.nix
     ./apps/printing.nix
+    ./apps/smb.nix
     ./apps/ssh.nix
-    # ./apps/spicetify.nix
     ./apps/yazi.nix
     ./apps/fish.nix
     ./apps/btop.nix
@@ -59,7 +60,6 @@ in {
     ./apps/pi.nix
     ./apps/local-llm.nix
     ./apps/cloud-llm.nix
-    ./apps/prompt-orchestration.nix
     ./apps/hyprlock.nix
     ./apps/direnv.nix
     ./apps/foot/default.nix
@@ -95,19 +95,25 @@ in {
 
   home.file = {};
 
-  home.activation.linkLocalFonts = lib.hm.dag.entryAfter ["writeBoundary"] ''
-    mkdir -p "$HOME/.local/share/fonts"
-    for f in "$HOME/.config/fonts/"*.{ttf,otf,woff}; do
-      [ -f "$f" ] && ln -sf "$f" "$HOME/.local/share/fonts/"
-    done
-    ${pkgs.fontconfig}/bin/fc-cache "$HOME/.local/share/fonts" 2>/dev/null || true
-  '';
-
   home.sessionVariables =
     lib.attrsets.recursiveUpdate defaultSessionVars envVars
     // {
       XKB_CONFIG_EXTRA_PATH = "${config.home.homeDirectory}/.config/xkb";
     };
+
+  # Native UI font. Segoe UI comes from the Adobe Fonts kit
+  # (packages/adobe-fonts -> modules/fonts/default.nix -> fontconfig); the Wine
+  # side of the same 12 faces is registered into the prefixes by
+  # profiles/adobe-fonts.nix. Setting it here stops GTK apps falling back to
+  # Noto Sans while Affinity renders in Segoe UI.
+  # dconf is the least invasive lever: enabling the `gtk` module would also
+  # rewrite the theme and icon names into gtk-3.0/settings.ini.
+  # The family only resolves once the *system* fontconfig carries the current
+  # adobe-fonts output (nixos-rebuild switch) - until then GTK silently falls
+  # back exactly as it does today.
+  dconf.settings."org/gnome/desktop/interface" = {
+    font-name = "Segoe UI 11";
+  };
 
   home.pointerCursor = {
     enable = true;

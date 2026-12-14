@@ -39,8 +39,8 @@ done
 
 [ -z "$host" ] && usage
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-LOCAL_NIX="$SCRIPT_DIR/local.nix"
+FLAKE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+LOCAL_NIX="$FLAKE_DIR/local.nix"
 
 # Map short hostname to flake configuration name
 case "$host" in
@@ -100,12 +100,25 @@ toggle_standalone_remove() {
   sed -i "s/aliyss.standaloneApps = \[ \];/aliyss.standaloneApps = [];/" "$LOCAL_NIX"
 }
 
+# The faces in packages/fonts and ~/Documents/fonts are `path:` inputs (see
+# flake.nix, workflow in modules/fonts/README.md), so Nix copies them into the
+# store and records that copy's hash in flake.lock. Editing a face does not change the store copy, and neither
+# nixos-rebuild nor home-manager switch re-locks an input, so without this a
+# redrawn face silently kept installing the old bytes. Re-locking these two only
+# hashes local directories - no network.
+re_lock_fonts() {
+  echo "→ Re-locking font inputs (localFonts, catFont)"
+  nix flake update --flake "$FLAKE_DIR" localFonts catFont \
+    || echo "warning: could not re-lock the font inputs - the previously locked copies stay installed" >&2
+}
+
 build() {
+  re_lock_fonts
   echo "→ Building flake for: $host"
-  sudo nixos-rebuild switch --flake "$SCRIPT_DIR#$host"
+  sudo nixos-rebuild switch --flake "$FLAKE_DIR#$host"
   if [ -n "$profiles" ] || [ -n "$apps" ]; then
     echo "→ Updating home-manager..."
-    home-manager switch --flake "$SCRIPT_DIR#aliyss"
+    home-manager switch --flake "$FLAKE_DIR#aliyss"
   fi
 }
 

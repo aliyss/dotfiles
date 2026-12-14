@@ -37,5 +37,5 @@ in ''
 
   # White
   color7: ${p.text}
-  color15: #ffffff
+  color15: ${p.subtext1}
 ''

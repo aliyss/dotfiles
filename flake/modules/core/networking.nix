@@ -26,12 +26,15 @@
 
   services.anyconnect-webauth = {
     enable = true;
-    # No hardcoded connections — add per-site profiles imperatively via
-    # NetworkManager (nmcli) or by dropping a file under ~/Documents/vpn/<name>/.
-    # Declarative examples (if you prefer Nix-managed profiles, put them in
-    # local.nix which is gitignored):
-    #   connections.<name> = { gateway = "vpn.example.com"; connectionName = "<name>"; };
-    connections = {};
+    # The module generates vpn-connect-<name>/vpn-disconnect-<name> wrappers
+    # ONLY for declared connections — an empty set leaves the vpn-connect
+    # dispatcher with no entries, and `vpn-launch <name>` dies with
+    # "Unknown connection" right after its notify-send. Each entry here is a
+    # wrapper script (not an NM profile): it deletes+recreates the profile at
+    # connect time, so nothing persistent lives in Nix.
+    connections = {
+      fhnw = { gateway = "vpn.fhnw.ch"; connectionName = "fhnw"; };
+    };
   };
 
   # eduroam is now fully runtime / unmanaged by Nix. If you need it, create it

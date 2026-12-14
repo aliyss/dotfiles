@@ -4,6 +4,19 @@
   ...
 }: let
   sshDir = "/home/aliyss/Documents/ssh";
+
+  # SSH profiles are .env files in ~/Documents/ssh:
+  #   ssh-launch            picker over *.env
+  #   ssh-launch <name>     ~/Documents/ssh/<name>.env
+  #
+  # .env keys:
+  #   HOST="host.example.ch"          required
+  #   USERNAME="user"                 optional, else the rbw item's user
+  #   PORT="22"                       optional
+  #   RBW_SSH_CONFIG="<rbw item>"      password + user from Bitwarden (preferred)
+  #   VPN_CONFIG="<vpn dir name>"      bring this VPN up if HOST is unreachable
+  #   PASSWORD="..."                  discouraged: plaintext in a file, only
+  #                                   used when rbw has no entry
   sshScript = pkgs.writeShellScriptBin "ssh-launch" ''
     shopt -s nullglob
     FILES=(${sshDir}/*.env)
@@ -125,7 +138,10 @@
     fi
 
     SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR"
-    exec ${pkgs.sshpass}/bin/sshpass -p "$PASSWORD" ${pkgs.openssh}/bin/ssh $SSH_OPTS $PORT_OPT "$USERNAME@$HOST"
+    # -e reads the password from SSHPASS instead of argv, so it never appears in
+    # `ps`/hyprctl output.
+    export SSHPASS="$PASSWORD"
+    exec ${pkgs.sshpass}/bin/sshpass -e ${pkgs.openssh}/bin/ssh $SSH_OPTS $PORT_OPT "$USERNAME@$HOST"
   '';
 in {
   home.packages = [

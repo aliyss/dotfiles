@@ -56,7 +56,15 @@ hl.env("WLR_DRM_NO_ATOMIC", "1")
 hl.env("WEBKIT_DISABLE_DMABUF_RENDERER", "1")
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 hl.env("HYPRCURSOR_THEME", "Simp1e-Dark")
-hl.env("XCURSOR_SIZE", "24")
+
+-- XWayland scaling: render X11 clients at the panel's native 3840x2400 and let
+-- each toolkit scale itself. Wine uses its own 192 DPI (LogPixels); GTK and Qt
+-- get the variables below. Apps that honour none of these come out tiny, so if
+-- a 1x external monitor is connected, Wine at 192 DPI looks oversized there.
+hl.config({ xwayland = { force_zero_scaling = true } })
+hl.env("GDK_SCALE", "2")
+hl.env("QT_SCALE_FACTOR", "2")
+hl.env("XCURSOR_SIZE", "32")
 
 hl.config({
     general = {
@@ -64,8 +72,8 @@ hl.config({
         gaps_out    = 10,
         border_size = 1,
         col         = {
-            active_border   = { colors = { "rgba(008000ee)", "rgba(ffff99ee)" }, angle = 45 },
-            inactive_border = { colors = { "rgba(00ff99aa)", "rgba(008000aa)" }, angle = 45 },
+            active_border   = { colors = { "rgba(eab308ee)", "rgba(facc15ee)" }, angle = 45 },
+            inactive_border = { colors = { "rgba(8c827088)", "rgba(3b362d88)" }, angle = 45 },
         },
         layout      = "dwindle",
     },
@@ -104,7 +112,7 @@ hl.config({
 hl.config({
     input = {
         kb_layout = "ga,de",
-        follow_mouse = 0,
+        follow_mouse = 1,
     },
 })
 
@@ -202,8 +210,49 @@ hl.window_rule({
 })
 
 hl.window_rule({
+    match = { class = "^(xdg-desktop-portal-gtk)$" },
+    float = true,
+    center = true,
+})
+
+-- Readest (tauri; StartupWMClass=readest) is a library/reader app, so it belongs
+-- on the media + chat workspace with Spotify, YouTube Music and Slack.
+hl.window_rule({
+    match = { class = "^(readest)$" },
+    workspace = 2,
+})
+
+-- FontForge (XWayland) is two windows before a font is even open: a splash
+-- window titled exactly "FontForge" (sized to the splash image, see
+-- fontforgeexe/startui.c) and the startup "Open Font" dialog. dwindle tiled
+-- both into half-screen strips. Float the splash at its natural size and the
+-- dialog; the font windows, whose title becomes the font name, stay tiled.
+hl.window_rule({
+    match = { class = "^(fontforge)$", title = "^(FontForge)$" },
+    float = true,
+    center = true,
+})
+
+hl.window_rule({
+    match = { class = "^(fontforge)$", title = "^(Open Font)$" },
+    float = true,
+    size = { 1000, 700 },
+    center = true,
+})
+
+hl.window_rule({
     match = { class = "^(affinity%.exe)$" },
     tile = true,
+})
+
+-- Creative Cloud is a CEF shell whose UI is built for ~1000px. Tiled it gets
+-- squeezed into a 327px strip beside the terminal, where nothing clickable is
+-- laid out any more, which reads as "the window ignores my clicks".
+hl.window_rule({
+    match = { class = "^(creative cloud%.exe)$" },
+    float = true,
+    size = { 1000, 760 },
+    center = true,
 })
 
 -- Affinity "Sub" toolbar - pin to current pos 87,189 (size not fixed). No window.move event in Hypr

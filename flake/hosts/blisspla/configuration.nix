@@ -9,9 +9,13 @@
   enableTlp = false;
 in {
   # LLM now unified in modules/profiles/llm.nix (CUDA on bequitta, Vulkan on blisspla)
-  # hosts/blisspla/services/local-llm.nix is deprecated — kept for reference but not imported
 
   networking.hostName = "aliyss-blisspla";
+
+  # LinDobe ships its patched Wine 11.20 runtime as a Flatpak. The service
+  # provides the flatpak CLI, the system helper and desktop portals needed to
+  # install and launch the bundle.
+  services.flatpak.enable = true;
 
   # The Vulkan device smoke check helper is added to the host profile in
   # flake.nix's blisspla NixOS config, where the flakeside package is directly

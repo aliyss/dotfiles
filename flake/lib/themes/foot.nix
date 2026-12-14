@@ -7,7 +7,7 @@
   ...
 }: let
   p = theme.palette;
-  # oxocarbon has no yellow — use IBM Carbon's official yellow
+  # Warm obsidian ANSI mapping; background stays black (transparent terminal).
 in ''
   [colors-dark]
   alpha=0.85
@@ -35,5 +35,5 @@ in ''
   bright4=${lib.removePrefix "#" p.blue}
   bright5=${lib.removePrefix "#" p.mauve}
   bright6=${lib.removePrefix "#" p.teal}
-  bright7=ffffff
+  bright7=${lib.removePrefix "#" p.subtext1}
 ''

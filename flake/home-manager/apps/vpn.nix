@@ -5,6 +5,35 @@
 }: let
   vpnDir = "/home/aliyss/Documents/vpn";
 
+  # VPN profiles are directories in ~/Documents/vpn/<name>/:
+  #   client.ovpn                 OpenVPN profile (TYPE=openvpn)
+  #   config                      openfortivpn config file (TYPE=openfortivpn)
+  #   .env                        the keys below
+  #
+  # `vpn-launch <name>` toggles: a running tunnel is stopped, otherwise it is
+  # started. ssh-launch and rdp-launch call it with VPN_BACKGROUND=1.
+  #
+  # .env keys by TYPE:
+  #   TYPE="openvpn"              default; needs client.ovpn
+  #   TYPE="openfortivpn"         openfortivpn (a config file, or these keys)
+  #   TYPE="cisco"                Cisco Secure Client GUI, for SSO/MFA
+  #   TYPE="nm" | "webauth"       NetworkManager + openconnect, for SSO
+  #
+  #   GATEWAY="vpn.example.ch"    openfortivpn host (required for that TYPE)
+  #   PORT="443"                  openfortivpn port (default 443)
+  #   USERNAME="user"             openfortivpn/openvpn account
+  #   PASSWORD="..."              openfortivpn password (prefer RBW_VPN_CONFIG)
+  #   REALM="REALM"               openfortivpn realm
+  #   LOGIN_TYPE="SAML"           openfortivpn SAML login
+  #   CREDS_FILE="<path>"         credential file passed to openvpn
+  #   CISCO_HOST="vpn.example.ch" Cisco host (falls back to GATEWAY)
+  #   NM_PROFILE="<nm profile>"   NetworkManager profile (TYPE=nm/webauth)
+  #   WEBAUTH_PROFILE="<name>"    alias for NM_PROFILE
+  #   RBW_VPN_CONFIG="<rbw item>" username/password/host/port/realm from
+  #                               Bitwarden; individual keys above override it
+  #   SUDO_PASS_FILE="<path>"     sudo password file (0600) used by the expect
+  #                               background path; never a repo file
+
   vpnWgauth = pkgs.writeScript "vpn-wgauth" ''
     #!${pkgs.expect}/bin/expect -f
     set timeout 120

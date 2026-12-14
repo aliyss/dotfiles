@@ -6,6 +6,25 @@
   rdpDir = "/home/aliyss/Documents/rdp";
   vpnDir = "/home/aliyss/Documents/vpn";
   rbwBin = "${pkgs.rbw}/bin/rbw";
+
+  # RDP connections come from Bitwarden through rbw.
+  #
+  #   rdp-launch            picker over rbw items whose name contains RDP
+  #   rdp-launch <item>     use that rbw item directly
+  #   rdp-launch <path>     source an .env file instead
+  #
+  # rbw item (RBW_RDP_CONFIG) fields: the item's password is the login
+  # password; `username` (or the item's user) is the account; `url`, `uri`,
+  # `ip` or `hostname` is the target; optional `vpn` names a
+  # ~/Documents/vpn/<name> directory to bring up when the port is unreachable.
+  #
+  # .env file keys (only when a path is given):
+  #   RBW_RDP_CONFIG="<rbw item>"     required
+  #   VPN_CONFIG="<vpn dir name>"     optional, overrides the rbw `vpn` field
+  #   USERNAME="user"                 optional, overrides the rbw user
+  #   URL="host[:port]"               optional, overrides the rbw url
+  # Passwords are never required in the file: rbw supplies them, and the
+  # prompt is only the fallback.
   rdpScript = pkgs.writeShellScriptBin "rdp-launch" ''
     shopt -s nullglob
 
@@ -168,7 +187,9 @@
     # Keep the clipse "-listen" watcher OFF while an RDP session runs: it
     # races the RDP clipboard handshake and hangs it (observed futex hang).
     LOG_FILE="${rdpDir}/freerdp-$(date +%s).log"
-    nohup ${pkgs.freerdp}/bin/xfreerdp +clipboard +dynamic-resolution +disp /size:1920x1080 /wm-class:Freerdp /v:"$URL" /u:"$USERNAME" /p:"$PASSWORD" /cert:ignore /network:auto /relax-order-checks /audio-mode:0 >"$LOG_FILE" 2>&1 &
+    # Password on stdin (/from-stdin:force), not argv: with /p: it was readable
+    # from `ps`/hyprctl for the lifetime of the session.
+    printf '%s\n' "$PASSWORD" | nohup ${pkgs.freerdp}/bin/xfreerdp +clipboard +dynamic-resolution +disp /size:1920x1080 /wm-class:Freerdp /v:"$URL" /u:"$USERNAME" /from-stdin:force /cert:ignore /network:auto /relax-order-checks /audio-mode:0 >"$LOG_FILE" 2>&1 &
     sleep 0.5
     exit 0
   '';

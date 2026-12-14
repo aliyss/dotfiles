@@ -56,4 +56,14 @@ mkIf cfg.creative {
       fi
     done
   '';
+
+  # The local faces and Cat are registered into the Affinity/DesignCraft Wine
+  # prefixes by `aliyss.fonts.wineSync` in home-manager/fonts.nix.
+
+  # Affinity's UI is soft here and that is accepted: Wine's X11 driver gets a
+  # 1920x1200 XWayland surface that Hyprland doubles, and Xorg cannot
+  # re-rasterise. Wine's own Wayland driver fixes the sharpness (it paints at
+  # 3840x2400) but cannot render child windows yet — menus, dropdowns and
+  # dialogs vanish or appear as disconnected cutouts — so it is not enabled.
+  # packages/wine-driver documents the tested way to flip it.
 }

@@ -128,6 +128,19 @@
         "type": "github"
       }
     },
+    "catFont": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796765043,
+        "narHash": "sha256-KyPaiS/7DR6idw61WmMjLbQgpUq4VvNmDuTHbGWY0MA=",
+        "path": "/home/aliyss/Documents/fonts",
+        "type": "path"
+      },
+      "original": {
+        "path": "/home/aliyss/Documents/fonts",
+        "type": "path"
+      }
+    },
     "corefonts": {
       "flake": false,
       "locked": {
@@ -822,6 +835,19 @@
         "type": "github"
       }
     },
+    "localFonts": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796948862,
+        "narHash": "sha256-7YAc9pwIACvqz79tgCPviFz1Xy4U3DK6HCvbcKcm9CY=",
+        "path": "/home/aliyss/.config/flake/packages/fonts",
+        "type": "path"
+      },
+      "original": {
+        "path": "/home/aliyss/.config/flake/packages/fonts",
+        "type": "path"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1787631388,
@@ -1093,12 +1119,14 @@
         "affinity-nix": "affinity-nix",
         "aliyss-android-pkgs": "aliyss-android-pkgs",
         "anyconnect-webauth": "anyconnect-webauth",
+        "catFont": "catFont",
         "forticlient-nixos": "forticlient-nixos",
         "herdr": "herdr",
         "home-manager": "home-manager",
         "hyprland": "hyprland",
         "hyprland-dynamic-cursors": "hyprland-dynamic-cursors",
         "hyprland-plugins": "hyprland-plugins",
+        "localFonts": "localFonts",
         "nixpkgs": "nixpkgs_8",
         "nur": "nur",
         "prismlauncher": "prismlauncher",

@@ -13,87 +13,53 @@ with lib; let
 
   yaml = pkgs.formats.yaml {};
 
-  appsList = [
-    {
-      name = "affinity";
-      key = "a";
-      desc = "Affinity V3";
-      cmd = "affinity-v3";
-      profile = "creative";
-    }
-    {
-      name = "blender";
-      key = "b";
-      desc = "Blender";
-      cmd = "blender";
-      profile = "creative";
-    }
-    {
-      name = "davinci";
-      key = "d";
-      desc = "DaVinci Resolve";
-      cmd = "davinci-resolve";
-      profile = "creative";
-    }
-    {
-      name = "obs";
-      key = "o";
-      desc = "OBS";
-      cmd = "obs";
-      profile = "creative";
-    }
-    {
-      name = "heroic";
-      key = "h";
-      desc = "Heroic";
-      cmd = "heroic";
-      profile = "gaming";
-    }
-    {
-      name = "steam";
-      key = "s";
-      desc = "Steam";
-      cmd = "steam";
-      profile = "gaming";
-    }
-  ];
+  # App metadata (name, profile, menu entry) lives in one place:
+  # flake/lib/apps.nix. This module only decides how it is presented.
+  apps = import ../../lib/apps.nix;
+  menuApps = filter (app: app ? menu) apps;
 
   gatedEntry = app: let
     enabled = cfg.${app.profile} || elem app.name standaloneApps;
   in
     {
-      key = app.key;
-      desc = app.desc + optionalString (!enabled) " (Install)";
+      key = app.menu.key;
+      desc = app.menu.desc + optionalString (!enabled) " (Install)";
     }
     // (
       if enabled
       then {
-        cmd = app.cmd;
+        cmd = app.menu.cmd;
       }
       else {
         submenu = [
           {
             key = "l";
-            desc = "Launch ${app.desc}";
-            cmd = app.cmd;
+            desc = "Launch ${app.menu.desc}";
+            cmd = app.menu.cmd;
           }
           {
-            key = app.key;
-            desc = "Enable ${app.desc} only";
-            cmd = "foot --title foot_install -e sh -c '$HOME/.config/flake/update-system -s ${host} -a +${app.name} && echo \"Done — press Enter to close\" && read _'";
+            key = app.menu.key;
+            desc = "Enable ${app.menu.desc} only";
+            cmd = "foot --title foot_install -e sh -c '$HOME/.config/flake/scripts/update-system -s ${host} -a +${app.name} && echo \"Done — press Enter to close\" && read _'";
           }
           {
             key = "i";
             desc = "Enable ${app.profile} (full suite)";
-            cmd = "foot --title foot_install -e sh -c '$HOME/.config/flake/update-system -s ${host} -p +${app.profile} && echo \"Done — press Enter to close\" && read _'";
+            cmd = "foot --title foot_install -e sh -c '$HOME/.config/flake/scripts/update-system -s ${host} -p +${app.profile} && echo \"Done — press Enter to close\" && read _'";
           }
         ];
       }
     );
 
-  gatedApps = map gatedEntry (builtins.sort (a: b: a.cmd < b.cmd) appsList);
-  enabledGated = filter (app: app ? cmd) gatedApps;
-  disabledGated = filter (app: !(app ? cmd)) gatedApps;
+  # Menu placement comes from the registry's menu.group, not from a second
+  # hand-maintained list.
+  isCreative = app: (app.menu.group or "") == "creative";
+
+  sortedApps = builtins.sort (a: b: a.menu.cmd < b.menu.cmd) menuApps;
+  creativeGated = map gatedEntry (filter isCreative sortedApps);
+  otherGated = map gatedEntry (filter (app: !(isCreative app)) sortedApps);
+  enabledGated = filter (app: app ? cmd) otherGated;
+  disabledGated = filter (app: !(app ? cmd)) otherGated;
 
   brightnessMenu = {
     key = ["l"];
@@ -228,7 +194,7 @@ with lib; let
               in {
                 key = p.key;
                 desc = "${toggleDesc} ${p.desc}";
-                cmd = "foot --title foot_install -e sh -c '$HOME/.config/flake/update-system -s ${host} -p ${toggle}${p.name} && echo \"Done — press Enter to close\" && read _'";
+                cmd = "foot --title foot_install -e sh -c '$HOME/.config/flake/scripts/update-system -s ${host} -p ${toggle}${p.name} && echo \"Done — press Enter to close\" && read _'";
               }) [
                 {
                   key = "l";
@@ -255,7 +221,7 @@ with lib; let
               imap0 (i: app: {
                 key = toString (i + 1);
                 desc = "Remove ${app}";
-                cmd = "foot --title foot_install -e sh -c '$HOME/.config/flake/update-system -s ${host} -a -${app} && echo \"Done — press Enter to close\" && read _'";
+                cmd = "foot --title foot_install -e sh -c '$HOME/.config/flake/scripts/update-system -s ${host} -a -${app} && echo \"Done — press Enter to close\" && read _'";
               })
               standaloneApps;
           in
@@ -299,9 +265,18 @@ with lib; let
                 cmd = "stremio-linux-shell";
               }
               {
+                key = "r";
+                desc = "Readest (Ebooks)";
+                cmd = "readest";
+              }
+              {
                 key = "g";
                 desc = "Gaming Mode";
-                cmd = "herdr-launch Gaming";
+                # Toggles keyd via gaming.sh. Run it in a foot window so a sudo
+                # prompt is answerable; the window closes on success and stays
+                # open on failure. `herdr-launch Gaming` only created an empty
+                # herdr workspace and never ran the script.
+                cmd = "foot --title 'Gaming Mode' -e sh -c '$HOME/.config/hypr/scripts/gaming.sh || { echo \"Gaming mode toggle failed\"; read _; }'";
               }
               {
                 key = ["w"];
@@ -321,6 +296,63 @@ with lib; let
                     key = "r";
                     desc = "RustDesk";
                     cmd = "rustdesk";
+                  }
+                ];
+              }
+              {
+                key = "p";
+                desc = "Photography";
+                # Raw converters from the creative profile (packages.nix), plus
+                # Lightroom Classic from the LinDobe Flatpak.
+                submenu = [
+                  {
+                    key = "l";
+                    desc = "Lightroom Classic (LinDobe)";
+                    cmd = "flatpak run --command=sh --unset-env=WINEPREFIX io.github.le_birnes.AdobeWine -c '/app/adobewine/bin/adobewine lightroomclassic'";
+                  }
+                  {
+                    key = "d";
+                    desc = "darktable";
+                    cmd = "darktable";
+                  }
+                  {
+                    key = "r";
+                    desc = "RawTherapee";
+                    cmd = "rawtherapee";
+                  }
+                  {
+                    key = "a";
+                    desc = "ART";
+                    cmd = "ART";
+                  }
+                ];
+              }
+              {
+                key = "a";
+                desc = "Creative";
+                submenu = creativeGated ++ [
+                  {
+                    # LinDobe Flatpak, not part of the Nix creative profile, so
+                    # it is always listed instead of going through gatedEntry.
+                    key = "i";
+                    desc = "InDesign 2027 (LinDobe)";
+                    cmd = "flatpak run --command=sh --unset-env=WINEPREFIX io.github.le_birnes.AdobeWine -c '/app/adobewine/bin/adobewine indesign'";
+                  }
+                  {
+                    key = "l";
+                    desc = "Illustrator (LinDobe)";
+                    cmd = "flatpak run --command=sh --unset-env=WINEPREFIX io.github.le_birnes.AdobeWine -c '/app/adobewine/bin/adobewine illustrator'";
+                  }
+                ];
+              }
+              {
+                key = "f";
+                desc = "Typography";
+                submenu = [
+                  {
+                    key = "f";
+                    desc = "FontForge";
+                    cmd = "fontforge";
                   }
                 ];
               }

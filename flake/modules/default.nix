@@ -9,7 +9,7 @@
     ./core/env.nix
 
     ./hardware/bluetooth.nix
-    ./hardware/fonts.nix
+    ./fonts/default.nix
 
     ./services/pipewire.nix
     ./services/docker.nix
@@ -22,6 +22,8 @@
     ./services/xdg-portal.nix
     ./services/misc.nix
     ./services/printing.nix
+    ./services/kerberos.nix
+    ./services/cifs.nix
 
     ./programs/hyprland.nix
     ./programs/hyprlock.nix

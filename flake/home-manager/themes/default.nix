@@ -19,7 +19,7 @@ let
   };
 
   mkNeovimHighlights = import ../../lib/themes/neovim.nix {
-    inherit theme;
+    inherit theme lib;
   };
 
   mkFootTheme = import ../../lib/themes/foot.nix {

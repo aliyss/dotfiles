@@ -27,11 +27,12 @@ with lib; let
   mesaIntelIcdPath = "${pkgs.mesa}/share/vulkan/icd.d/intel_icd.x86_64.json";
 
   # Vulkan smoke check helper — only meaningful on Vulkan hosts, but package is built against the Vulkan build
-  llamaVulkanDevices = pkgs.writeShellScriptBin "llama-vulkan-devices" (pkgs.runCommand "llama-vulkan-devices.sh" {
+  llamaVulkanDevices = pkgs.runCommand "llama-vulkan-devices" {
       nativeBuildInputs = [pkgs.coreutils pkgs.jq];
       llamaServer = pkgs.lib.getExe' llamaVulkan "llama-server";
       mesaIntelIcdPath = mesaIntelIcdPath;
     } ''
+      mkdir -p $out/bin
       install -m 0755 "$llamaServer" $out/bin/llama-server-real
       mesa_icd="${mesaIntelIcdPath}"
       cat > $out/bin/llama-vulkan-devices <<'EOF'
@@ -100,7 +101,8 @@ with lib; let
       echo "  VK_DRIVER_FILES=\"$mesa_icd\"" >&2
       exit 1
       EOF
-    '');
+      chmod +x $out/bin/llama-vulkan-devices
+    '';
 
   # Shared models-preset — identical on both hosts so agents see the same model ids / sampling
   modelsPreset = (pkgs.formats.ini {}).generate "llama-cpp-models.ini" {
