@@ -2,6 +2,9 @@
   pkgs,
   config,
   lib,
+  # Flake inputs arrive via extraSpecialArgs = inputs (flake/flake.nix);
+  # only the ones used here need naming.
+  nixpkgs,
   ...
 }:
 let
@@ -36,17 +39,108 @@ in
     # Tailscale, fully declarative: nix-built binaries + the runit service
     # definition written by home.activation (see apps/tailscale.nix).
     ../../home-manager/apps/tailscale.nix
-    # Declarative Android app installs from the aliyss-android-pkgs flake
-    # input (defines aliyss.androidPkgs, see apps/android-pkgs.nix).
-    ../../home-manager/apps/android-pkgs.nix
+    # aliyss.androidPkgs (declarative Android app installs) comes from the
+    # aliyss-android-pkgs flake home-manager module — see flake.nix, which
+    # adds it for this host.
+    # Declarative Android settings + hook services (defines
+    # aliyss.androidSettings, see apps/android-settings.nix). The engine comes
+    # from the aliyss-android-settings flake input.
+    ../../home-manager/apps/android-settings.nix
   ];
 
-  # Android apps installed declaratively from aliyss-android-pkgs: built +
-  # pm-installed (as root) on every switch. Add app-ids here to install them;
-  # remove an id to stop (re)installing it. See aliyss-phone/README.md.
-  aliyss.androidPkgs = [
-    "com.darkempire78.opencalculator"
-  ];
+  # Android apps installed declaratively from aliyss-android-pkgs (the module
+  # comes from that flake homeManagerModules). Every third-party app on the
+  # phone that the flake can build, by app-id: an app already installed is
+  # left alone (no rebuild, no reinstall), a removed id gets uninstalled.
+  aliyss.androidPkgs = {
+    enable = true;
+
+    # Managed: this config is the whole intent for every declared app, so a
+    # grant that is not listed anywhere is taken away on the next switch.
+    mode = "managed";
+
+    # One block per app: the app-id is the key, and everything declared about
+    # that app (permissions, notifications, app ops, links) lives inside that
+    # block, so an app that leaves the phone is one deletion. The mirror lists
+    # every installed app — an app with nothing declared is an empty block —
+    # so feeding it back declares exactly these apps, which is what keeps a
+    # dump from uninstalling the apps it does not mention. It is generated
+    # with `--dump-all` (the phone as it is, not only the prompts answered):
+    #
+    #   android-enforce --config <config.json> --dump --dump-all \
+    #     > flake/hosts/termux/android-app-state.nix
+    apps = lib.recursiveUpdate (import ./android-app-state.nix) {
+      # Per-app rollout: this one takes its curated block from the packages
+      # (`recommended.json` next to its pin) as the baseline.
+      "com.darkempire78.opencalculator".mode = "recommended";
+    };
+  };
+
+  # Declarative Android settings + hook services (repo:
+  # ~/Projects/aliyss-android-settings). Props apply via `settings put` on
+  # every switch; hooks run as termux-services (runit) services named
+  # android-settings-<hook>. See aliyss-phone/README.md.
+  aliyss.androidSettings = {
+    enable = true;
+
+    # Apps disabled via `pm disable-user --user 0` (reversible: remove the id
+    # and update-home re-enables it). Per the community Essential-Key guide
+    # (z3phydev/How-to-remap-or-disable-the-Essential-Key), BOTH packages must
+    # go: ntessentialspace is the space UI, but ntessentialrecorder handles
+    # the key's press/capture flow — without it disabled the key still works.
+    disabledApps = [
+      "com.nothing.ntessentialspace"
+      "com.nothing.ntessentialrecorder"
+      # Replaced by the key-remap hook (its background listener would race
+      # the hook for the same key events). Re-enable with enable-app if ever
+      # needed: android-settings enable-app io.github.sds100.keymapper
+    ];
+
+    props = {
+      "global.window_animation_scale" = "0.75";
+      "global.transition_animation_scale" = "0.75";
+      "global.animator_duration_scale" = "0.75";
+    };
+    hooks = [
+      "battery-low"
+      "night-dnd"
+      "night-dark"
+      # Keeps the Nix chroot carrying the inet group: without it every lookup
+      # inside the chroot fails (git/ssh/curl cannot resolve) - see the hook.
+      "chroot-dns"
+      # Essential Key remap (replaces the Keymapper app entirely). Gestures
+      # ported 1:1 from the Keymapper export (key_maps_20260920-202303.zip:
+      # clickType 0/1/2 = short/long/double, scancode 250 = 0xfa):
+      #   short  -> Termux RUN_COMMAND opening the tailscale fzf picker
+      #   double -> SBB Mobile
+      #   long   -> Google Wallet
+      "key-remap"
+    ];
+    hookConfig = {
+      "battery-low" = {
+        THRESHOLD = "15";
+        CHECK_INTERVAL = "300";
+      };
+      "night-dnd" = {
+        NIGHT_START = "23:00";
+        NIGHT_END = "07:00";
+        DND_MODE = "alarms";
+      };
+      "night-dark" = {
+        NIGHT_START = "22:00";
+        NIGHT_END = "07:00";
+      };
+      "key-remap" = {
+        SCANCODE = "00fa";
+        # gpio-keys node reporting the Essential Key (getevent -pl: scancode 0xfa)
+        KEY_DEVICE = "/dev/input/event0";
+        # Actions run as root; see hooks/key-remap/run for the gesture logic.
+        SINGLE_ACTION = "am startservice --user 0 -n com.termux/.app.RunCommandService -a com.termux.RUN_COMMAND --es com.termux.RUN_COMMAND_PATH /data/data/com.termux/files/usr/bin/fish --esa com.termux.RUN_COMMAND_ARGUMENTS '-c,/data/data/com.termux/files/home/.config/aliyss-phone/scripts/tailscale_fzf.sh'";
+        DOUBLE_ACTION = "monkey -p ch.sbb.mobile.android.preview -c android.intent.category.LAUNCHER 1";
+        LONG_ACTION = "monkey -p com.google.android.apps.walletnfcrel -c android.intent.category.LAUNCHER 1";
+      };
+    };
+  };
 
   # Everything phone-specific (real-file configs, Tailscale/sshd, no Hyprland)
   # is gated on this flag.
@@ -55,6 +149,17 @@ in
   # Last piece of the old sync-phone.sh flow: suppress the Termux login banner.
   home.file.".hushlogin" = {
     text = "";
+    force = true;
+  };
+
+  # nix-shell -p <pkg> and nix-build resolve <nixpkgs> through the channel
+  # lookup (~/.nix-defexpr/channels). This install has no channel, so they
+  # failed with the nixpkgs-not-found error in the Nix search path. Point
+  # that lookup at the nixpkgs this flake is pinned to: the same revision as
+  # the system, nothing extra to download or keep updated, and the
+  # generation keeps the store path alive for the GC.
+  home.file.".local/state/nix/profiles/channels/nixpkgs" = {
+    source = nixpkgs.outPath;
     force = true;
   };
 

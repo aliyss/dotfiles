@@ -62,16 +62,34 @@
         "nixpkgs": "nixpkgs_4"
       },
       "locked": {
-        "lastModified": 1787549691,
-        "narHash": "sha256-sjAD+2/Ztd3YrrWrrKQlVlit34OAwGH4qCe5U3fle5Y=",
+        "lastModified": 1790418693,
+        "narHash": "sha256-fe+GmbjPNtsmeiVDb9I3JR4gbqFpEsq4ZGZT7/xEWO0=",
         "owner": "aliyss",
         "repo": "aliyss-android-pkgs",
-        "rev": "bd293a48b07ca634efeab900e6d9d624e3ba4b29",
+        "rev": "b9c8730469898eb5005e662c10e5a86d3687c847",
         "type": "github"
       },
       "original": {
         "owner": "aliyss",
         "repo": "aliyss-android-pkgs",
+        "type": "github"
+      }
+    },
+    "aliyss-android-settings": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_5"
+      },
+      "locked": {
+        "lastModified": 1790408749,
+        "narHash": "sha256-SL6fJuocx9FkkyW4sf5Hh/CO3SxfHTEXvSeW+PBHTFA=",
+        "owner": "aliyss",
+        "repo": "aliyss-android-settings",
+        "rev": "94dc43d1e7286adf1f8ed7879577ef7fa1a97542",
+        "type": "github"
+      },
+      "original": {
+        "owner": "aliyss",
+        "repo": "aliyss-android-settings",
         "type": "github"
       }
     },
@@ -313,7 +331,7 @@
     },
     "forticlient-nixos": {
       "inputs": {
-        "nixpkgs": "nixpkgs_5"
+        "nixpkgs": "nixpkgs_6"
       },
       "locked": {
         "lastModified": 1781855918,
@@ -503,7 +521,7 @@
         "hyprutils": "hyprutils",
         "hyprwayland-scanner": "hyprwayland-scanner",
         "hyprwire": "hyprwire",
-        "nixpkgs": "nixpkgs_6",
+        "nixpkgs": "nixpkgs_7",
         "pre-commit-hooks": "pre-commit-hooks",
         "systems": "systems",
         "xdph": "xdph"
@@ -527,7 +545,7 @@
         "hyprland": [
           "hyprland"
         ],
-        "nixpkgs": "nixpkgs_7"
+        "nixpkgs": "nixpkgs_8"
       },
       "locked": {
         "lastModified": 1788508268,
@@ -838,8 +856,8 @@
     "localFonts": {
       "flake": false,
       "locked": {
-        "lastModified": 1796948862,
-        "narHash": "sha256-7YAc9pwIACvqz79tgCPviFz1Xy4U3DK6HCvbcKcm9CY=",
+        "lastModified": 1796951497,
+        "narHash": "sha256-zXfn6+7IhAb2giJdxvTaBrskFku/5t9GYs5upJ84yXo=",
         "path": "/home/aliyss/.config/flake/packages/fonts",
         "type": "path"
       },
@@ -894,6 +912,19 @@
         "type": "github"
       }
     },
+    "nixpkgs_10": {
+      "locked": {
+        "lastModified": 1774709303,
+        "narHash": "sha256-D4ely1FsBcvtj/qSrNhSWpq+CUZKNiKwJIxpxnfy9o4=",
+        "rev": "8110df5ad7abf5d4c0f6fb0f8f978390e77f9685",
+        "type": "tarball",
+        "url": "https://releases.nixos.org/nixos/unstable/nixos-26.05pre971119.8110df5ad7ab/nixexprs.tar.xz"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz"
+      }
+    },
     "nixpkgs_2": {
       "locked": {
         "lastModified": 1788752844,
@@ -944,6 +975,22 @@
     },
     "nixpkgs_5": {
       "locked": {
+        "lastModified": 1789785513,
+        "narHash": "sha256-B44WL6h0XoLjJ41bUPJk0X5SDinLCII//6EcBLXKiJ0=",
+        "owner": "nixos",
+        "repo": "nixpkgs",
+        "rev": "20b1ddd1aa5ace70c9468305030aa4f9ef79671b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nixos",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_6": {
+      "locked": {
         "lastModified": 1735563628,
         "narHash": "sha256-OnSAY7XDSx7CtDoqNh8jwVwh4xNL/2HaJxGjryLWzX8=",
         "owner": "NixOS",
@@ -958,7 +1005,7 @@
         "type": "github"
       }
     },
-    "nixpkgs_6": {
+    "nixpkgs_7": {
       "locked": {
         "lastModified": 1788404924,
         "narHash": "sha256-lhEhY8X5EgkQ/eg6IFz4cc8jRuSYSvnxx1al7d1dvZ0=",
@@ -974,7 +1021,7 @@
         "type": "github"
       }
     },
-    "nixpkgs_7": {
+    "nixpkgs_8": {
       "locked": {
         "lastModified": 1768127708,
         "narHash": "sha256-1Sm77VfZh3mU0F5OqKABNLWxOuDeHIlcFjsXeeiPazs=",
@@ -990,7 +1037,7 @@
         "type": "github"
       }
     },
-    "nixpkgs_8": {
+    "nixpkgs_9": {
       "locked": {
         "lastModified": 1789149629,
         "narHash": "sha256-H6GwaZzZf+4npqv0tph94w9tZddSjFjmQrVsW0z78uk=",
@@ -1004,19 +1051,6 @@
         "ref": "nixos-unstable",
         "repo": "nixpkgs",
         "type": "github"
-      }
-    },
-    "nixpkgs_9": {
-      "locked": {
-        "lastModified": 1774709303,
-        "narHash": "sha256-D4ely1FsBcvtj/qSrNhSWpq+CUZKNiKwJIxpxnfy9o4=",
-        "rev": "8110df5ad7abf5d4c0f6fb0f8f978390e77f9685",
-        "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/unstable/nixos-26.05pre971119.8110df5ad7ab/nixexprs.tar.xz"
-      },
-      "original": {
-        "type": "tarball",
-        "url": "https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz"
       }
     },
     "nur": {
@@ -1098,7 +1132,7 @@
     "prismlauncher": {
       "inputs": {
         "libnbtplusplus": "libnbtplusplus",
-        "nixpkgs": "nixpkgs_9"
+        "nixpkgs": "nixpkgs_10"
       },
       "locked": {
         "lastModified": 1784295107,
@@ -1118,6 +1152,7 @@
       "inputs": {
         "affinity-nix": "affinity-nix",
         "aliyss-android-pkgs": "aliyss-android-pkgs",
+        "aliyss-android-settings": "aliyss-android-settings",
         "anyconnect-webauth": "anyconnect-webauth",
         "catFont": "catFont",
         "forticlient-nixos": "forticlient-nixos",
@@ -1127,7 +1162,7 @@
         "hyprland-dynamic-cursors": "hyprland-dynamic-cursors",
         "hyprland-plugins": "hyprland-plugins",
         "localFonts": "localFonts",
-        "nixpkgs": "nixpkgs_8",
+        "nixpkgs": "nixpkgs_9",
         "nur": "nur",
         "prismlauncher": "prismlauncher",
         "tidalcycles-nix": "tidalcycles-nix",
