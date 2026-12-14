@@ -5,10 +5,20 @@
   nixpkgs.config.permittedInsecurePackages = [
     "qtwebengine-5.15.19"
   ];
+  # gtk2 is flagged as a problem ("broken") since NixOS 27.05 because upstream
+  # stopped at 2.24.33. The proprietary FortiClient GUI still links against it
+  # (modules/services/forticlient.nix), and no gtk3/gtk4 build of it exists, so
+  # downgrade the error to a warning until FortiClient drops gtk2.
+  nixpkgs.config.problems.handlers = {
+    "gtk+".broken = "warn";
+  };
 
   nix = {
     settings = {
-      experimental-features = ["nix-command" "flakes"];
+      experimental-features = [
+        "nix-command"
+        "flakes"
+      ];
       extra-substituters = [
         "https://cache.forall.systems"
         "https://hyprland.cachix.org"
@@ -25,6 +35,6 @@
       ];
     };
     registry.nixpkgs.flake = inputs.nixpkgs;
-    nixPath = ["nixpkgs=${inputs.nixpkgs}"];
+    nixPath = [ "nixpkgs=${inputs.nixpkgs}" ];
   };
 }
