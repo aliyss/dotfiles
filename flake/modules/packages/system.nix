@@ -47,7 +47,7 @@
         rev = "v1.3.0";
         hash = "sha256-2dVTN5aaXeGBUKhsuUyDfELyL4AcKoaPXD0gN7ydL/Y=";
       };
-      cargoHash = "";
+      cargoHash = "sha256-v+4/lD00rjJvrQ2NQqFusZc0zQbM9mBG5T9bNioNGKQ=";
     }))
     grim
     slurp
