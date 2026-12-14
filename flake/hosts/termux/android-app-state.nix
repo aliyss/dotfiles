@@ -426,7 +426,6 @@
     notifications.enabled = true;
     appops.REQUEST_INSTALL_PACKAGES = "allow";
   };
-  "org.nixgame.ruler" = { };
   "org.proninyaroslav.libretorrent" = {
     notifications.enabled = true;
   };
@@ -458,9 +457,6 @@
     permissions."android.permission.BLUETOOTH_SCAN" = "allow";
     notifications.enabled = true;
     appops.SYSTEM_ALERT_WINDOW = "allow";
-  };
-  "video.downloader.videodownloader" = {
-    notifications.enabled = false;
   };
   "za.co.lukestonehm.logicaldefence" = { };
 }
