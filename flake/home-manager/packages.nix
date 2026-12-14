@@ -64,7 +64,9 @@ in {
     ++ optionals (app "affinity") (with pkgs; [ affinity-v3 ])
     ++ optionals cfg.creative [ eciIcc ]
     ++ optionals (app "blender") (with pkgs; [ blender ])
-    ++ optionals (app "davinci") (with pkgs; [ davinci-resolve ])
+    # Disabled for now: the 3.8 GB DaVinci download was too slow. Restore
+    # this line and the "davinci" entry in lib/apps.nix to bring it back.
+    # ++ optionals (app "davinci") (with pkgs; [ davinci-resolve ])
     # Raw photo editors. ART is artraweditor/ART, a RawTherapee fork; all three
     # read the same ECI/Adobe ICC profiles installed above, which is what makes
     # them agree on colour with Affinity.
