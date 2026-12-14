@@ -1173,6 +1173,24 @@
         "*://*.embed4me.com/*"
         "*://*.minochinos.com/*"
         "*://rumble.com/embed/*"
+
+        "*://malsync.moe/animeoshi/oauth*"
+        "*://tranimeizle.live/*"
+        "*://www.tranimeizle.live/*"
+        "*://*.animeunity.co/anime/*"
+        "*://*.vk.ru/*"
+        "*://*.vkvideo.ru/*"
+        "*://*.mxdrop.top/e/*"
+        "*://*.mxdrop.click/e/*"
+        "*://eugenemakedraw.com/e/*"
+        "*://johnfullwonder.com/e/*"
+        "*://jamesbornmain.com/e/*"
+        "*://jeremyparticipantanything.com/e/*"
+        "*://teresapoliticallearn.com/e/*"
+        "*://derricknationtop.com/e/*"
+        "*://ashleyhardat.com/e/*"
+        "*://shanelocaldog.com/e/*"
+        "*://shannoncoldalready.com/e/*"
       ];
     };
     "multi-account-containers" = {
@@ -1197,6 +1215,7 @@
         "dns"
         "menus"
         "privacy"
+        "publicSuffix"
         "storage"
         "tabs"
         "alarms"
