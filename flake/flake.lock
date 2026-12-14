@@ -840,19 +840,6 @@
         "type": "github"
       }
     },
-    "localFonts": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1797257026,
-        "narHash": "sha256-EAL+5rH7OgyyallIouJ9X8Q1vjLTbh+u5yyvnNeOVL4=",
-        "path": "/home/aliyss/.config/flake/packages/fonts",
-        "type": "path"
-      },
-      "original": {
-        "path": "/home/aliyss/.config/flake/packages/fonts",
-        "type": "path"
-      }
-    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1787631388,
@@ -1147,7 +1134,6 @@
         "hyprland": "hyprland",
         "hyprland-dynamic-cursors": "hyprland-dynamic-cursors",
         "hyprland-plugins": "hyprland-plugins",
-        "localFonts": "localFonts",
         "nixpkgs": "nixpkgs_9",
         "nur": "nur",
         "prismlauncher": "prismlauncher",

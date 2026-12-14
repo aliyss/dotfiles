@@ -100,27 +100,16 @@ toggle_standalone_remove() {
   sed -i "s/aliyss.standaloneApps = \[ \];/aliyss.standaloneApps = [];/" "$LOCAL_NIX"
 }
 
-# The faces in packages/fonts are a `path:` input (see flake.nix, workflow in
-# modules/fonts/README.md), so Nix copies the folder into the store and records
-# that copy's hash in flake.lock. Editing a face does not change the store copy,
-# and neither nixos-rebuild nor home-manager switch re-locks an input, so without
-# this a new face silently kept installing the old bytes. Re-locking only hashes
-# a local directory - no network. ~/Documents/fonts is read directly by
-# flake.nix when it exists, so it needs no lock entry.
-re_lock_fonts() {
-  echo "→ Re-locking font input (localFonts)"
-  nix flake update --flake "$FLAKE_DIR" localFonts \
-    || echo "warning: could not re-lock the font input - the previously locked copy stays installed" >&2
-}
-
-# Local blobs outside the repo are found with `builtins.pathExists`: the
-# Barracuda .deb in ~/Downloads/vpn (hosts/bequitta/programs/programs.nix) and
-# the Cat face in ~/Documents/fonts (flake.nix). Under pure evaluation, the
-# flake default, pathExists returns false for any path outside the Nix store and
-# readDir refuses it, so those files were silently left out of the build. The
-# --impure flag is what lets the build see them.
+# The font folders (flake/packages/fonts, ~/Documents/fonts) are read straight
+# from disk, so nothing has to be re-locked after a face is added or redrawn.
+#
+# Local blobs outside the store are found with `builtins.pathExists`: the
+# Barracuda .deb in ~/Downloads/vpn (hosts/bequitta/programs/programs.nix), the
+# faces in packages/fonts and the Cat face in ~/Documents/fonts (flake.nix).
+# Under pure evaluation, the flake default, pathExists returns false for any
+# path outside the Nix store, so those files were silently left out of the
+# build. The --impure flag is what lets the build see them.
 build() {
-  re_lock_fonts
   echo "→ Building flake for: $host"
   sudo nixos-rebuild switch --impure --flake "$FLAKE_DIR#$host"
   if [ -n "$profiles" ] || [ -n "$apps" ]; then

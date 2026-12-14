@@ -60,18 +60,6 @@
     # Android APK packages (used on the Termux phone): thousands of apps pinned
     # by app-id, e.g. `nix build .#com-darkempire78-opencalculator`.
     aliyss-android-pkgs.url = "github:aliyss/aliyss-android-pkgs";
-    # Local font faces (Catography, Artica, MilkyWalky, Finnegan, Myriad, ...)
-    # are proprietary blobs kept out of git by `.gitignore`
-    # (/flake/packages/fonts/*). The URL must be **absolute**: a relative
-    # `path:./packages/fonts` is resolved inside the git-filtered flake source,
-    # where the ignored blobs do not exist, so packages/fonts built an empty
-    # output. An absolute `path:` input is copied verbatim from the filesystem,
-    # ignored files included, and the lock records its narHash - which is also
-    # why `update-system` re-locks it after fonts are added or redrawn.
-    localFonts = {
-      url = "path:/home/aliyss/.config/flake/packages/fonts";
-      flake = false;
-    };
     # Declarative Android settings + hook services engine (used on the
     # Termux phone, same pattern as android-pkgs).
     aliyss-android-settings.url = "github:aliyss/aliyss-android-settings";
@@ -125,12 +113,29 @@
       then catFontDir
       else null;
 
+    # The local faces (Catography, Artica, MilkyWalky, Finnegan, Myriad, ...)
+    # are proprietary blobs kept out of git by `.gitignore`
+    # (/flake/packages/fonts/*). They are read straight from this checkout and
+    # are not a `path:` input: an input's narHash goes into flake.lock, and a
+    # machine whose folder holds a different set of blobs (they are never
+    # committed) then cannot evaluate the flake at all. Reading the folder needs
+    # `--impure` (update-system and the update-home alias pass it); a checkout
+    # without it gets null and the font modules skip the package.
+    localFontsDir = /home/aliyss/.config/flake/packages/fonts;
+    localFontsSource =
+      if builtins.pathExists localFontsDir
+      then localFontsDir
+      else null;
+
     # The face packages installed from the unified font folder. Built here, at
     # the flake root, so the relative `./packages/...` path resolves against the
     # flake source; the NixOS and Home Manager font modules consume the result
     # and only decide where the faces go (modules/fonts/README.md).
     fontPackages = {
-      local = pkgs.callPackage ./packages/fonts { src = inputs.localFonts; };
+      local =
+        if localFontsSource == null
+        then null
+        else pkgs.callPackage ./packages/fonts { src = localFontsSource; };
       cat =
         if catFontSource == null
         then null

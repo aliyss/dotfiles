@@ -23,6 +23,13 @@ let
     text = builtins.readFile ../../assets/lindobe/print-ba14.jsx;
   };
   linDobePrefix = "$HOME/.var/app/io.github.le_birnes.AdobeWine/data/adobewine/prefix";
+
+  # The unified folder is read by flake.nix and is null on a checkout without
+  # the gitignored blobs; then only the Adobe faces go into the prefix.
+  localFontArgs =
+    optionalString (fontPackages.local != null) ''
+        "${fontPackages.local}/share/fonts/truetype" \
+        "${fontPackages.local}/share/fonts/opentype"'';
 in
 mkIf enabled {
   # Single source of truth for Auto Pro = the Nix derivation output
@@ -92,9 +99,7 @@ mkIf enabled {
     if [ -f "$prefix/system.reg" ]; then
       ${wineFontSync}/bin/wine-font-sync \
         "$prefix" \
-        "${adobeFonts}/share/fonts/opentype" \
-        "${fontPackages.local}/share/fonts/truetype" \
-        "${fontPackages.local}/share/fonts/opentype"
+        "${adobeFonts}/share/fonts/opentype"${localFontArgs}
 
       for d in "$prefix"/drive_c/users/*/AppData/Roaming/Adobe/InDesign/Version\ */en_US; do
         [ -d "$d" ] || continue

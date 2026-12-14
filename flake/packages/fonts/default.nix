@@ -1,11 +1,11 @@
 {
   pkgs,
   lib,
-  # The unified font folder (default: this directory). modules/fonts/default.nix
-  # passes its `localFonts` (path:) input here: the faces are gitignored, so
-  # `./.` - the git-filtered flake source - does not contain them and the build
-  # came out empty. Keeping the default lets `nix-build packages/fonts` work by
-  # hand. Documented in modules/fonts/README.md.
+  # The unified font folder (default: this directory). flake.nix passes the
+  # folder's absolute path here: the faces are gitignored, so `./.` - the
+  # git-filtered flake source - does not contain them and the build came out
+  # empty. Keeping the default lets `nix-build packages/fonts` work by hand.
+  # Documented in modules/fonts/README.md.
   src ? ./.,
   ...
 }:

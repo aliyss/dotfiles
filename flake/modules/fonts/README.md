@@ -8,10 +8,12 @@ Everything font-related lives in three places:
 | User wiring: live drop folder, `~/.fonts` for the ArtCraft apps, Wine prefixes | `home-manager/fonts.nix` |
 | Builders for the face sources | `packages/fonts`, `packages/cat-font`, `packages/adobe-fonts` |
 
-The `localFonts` flake input is declared in `flake.nix`; the Adobe kit is
-fetched at build time and configured through `aliyss.adobeFonts`. The Cat face
-is read from `~/Documents/fonts` when that folder has an `Inter-Regular.ttf`,
-and skipped when it does not (see below).
+The local faces are read from disk by `flake.nix` — `packages/fonts` (the
+unified folder) and `~/Documents/fonts` (the Cat working copy) — so no font
+folder is pinned in `flake.lock` and no face is ever committed. Reading them
+needs `--impure`, which `update-system` and `update-home` pass; a folder that is
+not there is skipped. The Adobe kit is fetched at build time and configured
+through `aliyss.adobeFonts`.
 
 ## The unified folder
 
@@ -19,9 +21,8 @@ and skipped when it does not (see below).
 /home/aliyss/.config/flake/packages/fonts
 ```
 
-That is the one place local faces are added. It is defined by the absolute
-`localFonts` `path:` input in `flake.nix` — change the URL there to move the
-folder, then re-lock.
+That is the one place local faces are added. `flake.nix` reads it by this
+absolute path (`localFontsDir`) — change the path there to move the folder.
 
 It is **flat**: only files at the top level are installed, subfolders are
 ignored. Use a subfolder to park a face that is not in use (for example
@@ -38,18 +39,15 @@ clone brings the machinery, not the faces.
 
 ```bash
 cp ~/Downloads/Foo-Regular.otf ~/.config/flake/packages/fonts/
-cd ~/.config/flake && ./scripts/update-system -s blisspla      # re-locks localFonts, builds, switches
+cd ~/.config/flake && ./scripts/update-system -s blisspla      # builds, switches
 ```
 
-`scripts/update-system` runs `nix flake update localFonts` first, because a
-`path:` input pins the folder's contents in `flake.lock`; without the re-lock the
-old bytes stay installed (`re_lock_fonts()` in `update-system`). Manual
-equivalent:
+The folder is read from disk at build time, so there is nothing to re-lock: the
+new bytes are in the next build. Manual equivalent:
 
 ```bash
-nix flake update --flake ~/.config/flake localFonts
-sudo nixos-rebuild switch --flake ~/.config/flake#aliyss-blisspla
-home-manager switch --flake ~/.config/flake#aliyss
+sudo nixos-rebuild switch --impure --flake ~/.config/flake#aliyss-blisspla
+home-manager switch --impure --flake ~/.config/flake#aliyss
 ```
 
 Verify:
@@ -94,8 +92,9 @@ System (`modules/fonts/default.nix`):
 
 * `aliyss.fonts.enable` — install the font setup.
 * `aliyss.fonts.localFonts` — package for the unified folder
-  (default: `packages/fonts` with the `localFonts` input). Override to install
-  faces from somewhere else.
+  (default: `packages/fonts`, built from `flake/packages/fonts`; `null` when
+  that folder is absent, the package is then skipped). Override to install faces
+  from somewhere else.
 * `aliyss.fonts.catFont` — package for the Cat face, or `null` when
   `~/Documents/fonts` is absent; the package is then skipped.
 * `aliyss.fonts.packages` — extra nixpkgs font packages.
@@ -106,7 +105,8 @@ Home Manager (`home-manager/fonts.nix`), same `aliyss.fonts` namespace:
 
 * `aliyss.fonts.enable` — enable the activations.
 * `aliyss.fonts.localFonts`, `.catFont` — same derivations as the system
-  module, so native apps and Wine see identical bytes.
+  module, so native apps and Wine see identical bytes. Both can be `null`; the
+  Wine sync then runs with the sources that exist.
 * `aliyss.fonts.linkSystemFonts` (default `true`) — the `~/.fonts` links.
 * `aliyss.fonts.wineSync` (default `true`) — the Wine registration pass.
 
@@ -146,12 +146,13 @@ When a kit's naming does not match the documents:
 
 ## Troubleshooting
 
-* **`local-fonts` builds empty** — the source was `./.` instead of the
-  `localFonts` input. Paths inside this repo are git-filtered, so the ignored
-  blobs are absent; only the absolute `path:` input carries them.
-* **A new face does not appear** — the input was not re-locked (`nix flake
-  update localFonts`), or the app cached its list: DesignCraft needs *Reload
-  Fonts* or a restart, Wine needs `wineserver -k`.
+* **`local-fonts` builds empty** — the source was `./.` instead of the folder's
+  absolute path. Paths inside this repo are git-filtered, so the ignored blobs
+  are absent; only the absolute path carries them, and reading it needs
+  `--impure`.
+* **A new face does not appear** — the switch ran without `--impure` (the
+  folder is then skipped), or the app cached its list: DesignCraft needs
+  *Reload Fonts* or a restart, Wine needs `wineserver -k`.
 * **Font menus are enormous** — do not add `noto-fonts`; it is 229 families.
   CJK sans and colour emoji are the intended subset.
 * **DesignCraft shows `missing: 1` with `styleMissing`** — read
@@ -165,7 +166,9 @@ When a kit's naming does not match the documents:
 nix build --no-link --print-out-paths --impure --expr '
   let f = builtins.getFlake "/home/aliyss/.config/flake";
       pkgs = f.inputs.nixpkgs.legacyPackages.x86_64-linux;
-  in pkgs.callPackage /home/aliyss/.config/flake/packages/fonts { src = f.inputs.localFonts; }'
+  in pkgs.callPackage /home/aliyss/.config/flake/packages/fonts {
+       src = /home/aliyss/.config/flake/packages/fonts;
+     }'
 
 # what DesignCraft sees for a document
 designcraft-cli run --in FILE.designcraft --cmd font.list

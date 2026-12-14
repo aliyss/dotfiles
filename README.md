@@ -66,15 +66,15 @@ home-manager switch --flake ~/.config/flake#aliyss
 Afterwards use the wrapper:
 
 ```bash
-update-system -s blisspla                 # NixOS + home-manager, re-locks the font inputs
+update-system -s blisspla                 # NixOS + home-manager (--impure, reads the local fonts)
 update-system -s blisspla -p +creative    # ... and turn a profile on
 update-system -s blisspla -a +heroic      # ... or a single app
 home-manager switch --flake ~/.config/flake#aliyss   # home only
 ```
 
-`update-system` re-locks the `localFonts` / `catFont` path inputs first: a `path:`
-input pins the folder's contents in `flake.lock`, so a new font is otherwise
-invisible (see [Fonts](#fonts)).
+`update-system` and `update-home` build with `--impure`: `flake/packages/fonts`
+and `~/Documents/fonts` are read from disk, so no font is committed and no input
+must be re-locked after a face is added (see [Fonts](#fonts)).
 
 ## Machines
 
@@ -90,7 +90,7 @@ lives in [`flake/local.nix`](./flake/local.nix), which `update-system` edits.
 
 ## Flake structure
 
-- [`flake/flake.nix`](./flake/flake.nix) — inputs, the three NixOS hosts, the two Home Manager users (desktop + phone), and the `localFonts`/`catFont` path inputs.
+- [`flake/flake.nix`](./flake/flake.nix) — inputs, the three NixOS hosts, the two Home Manager users (desktop + phone), and the on-disk font folders.
 - [`flake/modules/default.nix`](./flake/modules/default.nix) — the NixOS module list (core, hardware, services, programs, profiles).
 - [`flake/home-manager/home.nix`](./flake/home-manager/home.nix) — the user module list; every app is an explicit import under `home-manager/apps/`.
 - [`flake/hosts/blisspla/configuration.nix`](./flake/hosts/blisspla/configuration.nix) — a host: hardware, services, and the `mkForce` overrides that adapt the shared defaults.
@@ -138,7 +138,7 @@ by the same activation.
 
 Everything font-related is documented in
 [`flake/modules/fonts/README.md`](./flake/modules/fonts/README.md): the unified
-folder, the `localFonts`/`catFont` path inputs, where a face ends up
+folder, how the on-disk faces are read, where a face ends up
 (system fontconfig, `~/.fonts`, Wine prefixes), and the naming rules for
 matching what documents ask for.
 

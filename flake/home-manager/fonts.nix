@@ -15,6 +15,16 @@ let
   cfg = config.aliyss.fonts;
 
   wineFontSync = pkgs.callPackage ../packages/wine-font-sync { };
+
+  # The sources that are actually there, as quoted shell arguments. Both faces
+  # are optional: a checkout without the gitignored blobs, or a machine without
+  # ~/Documents/fonts, simply has fewer of them.
+  wineSyncSources =
+    lib.concatStringsSep " " (
+      lib.optional (cfg.localFonts != null) "\"$LOCAL_SRC\""
+      ++ lib.optional (cfg.catFont != null) "\"$CAT_SRC\""
+    );
+  wineSyncEnabled = cfg.wineSync && (cfg.localFonts != null || cfg.catFont != null);
 in
 {
   options.aliyss.fonts = {
@@ -25,10 +35,14 @@ in
     };
 
     localFonts = lib.mkOption {
-      type = lib.types.package;
+      type = lib.types.nullOr lib.types.package;
       default = fontPackages.local;
-      defaultText = lib.literalExpression "packages/fonts built from the localFonts input";
-      description = "Faces installed from the unified folder (same derivation as the system module).";
+      defaultText = lib.literalExpression "packages/fonts built from flake/packages/fonts, or null when that folder is absent";
+      description = ''
+        Faces installed from the unified folder (same derivation as the system
+        module). `null` when the folder is absent; the Wine sync then registers
+        the Cat face only, or nothing.
+      '';
     };
 
     catFont = lib.mkOption {
@@ -98,22 +112,19 @@ in
     # re-points the symlink and re-registers the key on the next switch. Both
     # local sources go in one call: pruning is per source directory, so Cat's
     # entries survive the local-fonts pass and the other way round.
-    home.activation.localFontsWine = lib.mkIf cfg.wineSync (
+    home.activation.localFontsWine = lib.mkIf wineSyncEnabled (
       lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         set -euo pipefail
-        LOCAL_SRC="${cfg.localFonts}/share/fonts/truetype"
+        ${lib.optionalString (cfg.localFonts != null) ''
+          LOCAL_SRC="${cfg.localFonts}/share/fonts/truetype"
+        ''}
         ${lib.optionalString (cfg.catFont != null) ''
           CAT_SRC="${cfg.catFont}/share/fonts/truetype"
         ''}
 
         for prefix in "$HOME/.local/share/affinity" "$HOME/.local/share/affinity-v3" "$HOME/.wine"; do
           [ -d "$prefix" ] || continue
-          ${lib.optionalString (cfg.catFont != null) ''
-            ${wineFontSync}/bin/wine-font-sync "$prefix" "$LOCAL_SRC" "$CAT_SRC"
-          ''}
-          ${lib.optionalString (cfg.catFont == null) ''
-            ${wineFontSync}/bin/wine-font-sync "$prefix" "$LOCAL_SRC"
-          ''}
+          ${wineFontSync}/bin/wine-font-sync "$prefix" ${wineSyncSources}
         done
 
         # Wine builds its font list once, next to the prefix, and a server that is

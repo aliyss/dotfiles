@@ -13,11 +13,9 @@ let
   cfg = config.aliyss.fonts;
 
   # The faces are proprietary blobs, gitignored (/flake/packages/fonts/* in
-  # .gitignore). They reach the build through the absolute `localFonts` `path:`
-  # input in flake.nix, which is what pins the folder's contents in flake.lock -
-  # `update-system` re-locks it after a face is added. flake.nix builds the
-  # packages (`fontPackages`) because only the flake root can resolve
-  # `./packages/fonts`; see modules/fonts/README.md.
+  # .gitignore). flake.nix reads that folder from disk and builds the packages
+  # (`fontPackages`); nothing about the folder is pinned in flake.lock, so a new
+  # face needs no re-lock. See modules/fonts/README.md.
 
   # Fetched from https://use.typekit.net/<kitId>.css at build; the Adobe EULA
   # forbids vendoring the files.
@@ -32,13 +30,14 @@ in
     };
 
     localFonts = lib.mkOption {
-      type = lib.types.package;
+      type = lib.types.nullOr lib.types.package;
       default = fontPackages.local;
-      defaultText = lib.literalExpression "packages/fonts built from inputs.localFonts";
+      defaultText = lib.literalExpression "packages/fonts built from flake/packages/fonts, or null when that folder is absent";
       description = ''
         Package installing every face of the unified font folder
-        (`flake/packages/fonts`, the `localFonts` input in {file}`flake.nix`).
-        Override to install a different folder.
+        (`flake/packages/fonts`, read by {file}`flake.nix`). `null` when the
+        folder is absent; the package is then skipped. Override to install a
+        different folder.
       '';
     };
 
@@ -82,12 +81,11 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    fonts.packages = [
-      cfg.localFonts
-    ]
-    ++ lib.optional (cfg.catFont != null) cfg.catFont
-    ++ cfg.packages
-    ++ lib.optionals config.aliyss.adobeFonts.enable [ adobeFonts ];
+    fonts.packages =
+      lib.optional (cfg.localFonts != null) cfg.localFonts
+      ++ lib.optional (cfg.catFont != null) cfg.catFont
+      ++ cfg.packages
+      ++ lib.optionals config.aliyss.adobeFonts.enable [ adobeFonts ];
 
     # Handy when debugging a kit: `echo $ADOBE_FONTS_KIT`.
     environment.sessionVariables = lib.mkIf config.aliyss.adobeFonts.enable {
