@@ -56,18 +56,16 @@
     name = "darktable";
     profile = "creative";
   }
-  # DaVinci Resolve disabled for now (slow 3.8 GB download). Restore this
-  # entry and the install line in home-manager/packages.nix to bring it back.
-  # {
-  #   name = "davinci";
-  #   profile = "creative";
-  #   menu = {
-  #     key = "d";
-  #     desc = "DaVinci Resolve";
-  #     cmd = "davinci-resolve";
-  #     group = "creative";
-  #   };
-  # }
+  {
+    name = "davinci";
+    profile = "creative";
+    menu = {
+      key = "d";
+      desc = "DaVinci Resolve";
+      cmd = "davinci-resolve";
+      group = "creative";
+    };
+  }
   {
     name = "designcraft";
     profile = "creative";
