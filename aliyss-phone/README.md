@@ -72,44 +72,33 @@ install-app     # build + pm-install an Android app from aliyss-android-pkgs
 uninstall-app   # pm-uninstall an app (dotted or dashed id)
 ```
 
-## KernelSU sepolicy modules (`aliyss-phone/ksu/`)
+## Termux cannot start a shell (`scripts/fix-termux-labels.sh`)
 
-A KernelSU module that carries SELinux rules lives in `aliyss-phone/ksu/<id>/`
-as two files: `module.prop` and `sepolicy.rule`. `update-home` installs every
-one of them into `/data/adb/modules` with
-`scripts/install-ksu-sepolicy.sh`; a changed rule prints a reboot hint, because
-KernelSU reads `sepolicy.rule` only at boot.
-
-The rules cannot be plain Nix files in the store: KernelSU loads them at boot,
-outside the chroot, where `/nix` does not exist. Keeping them in the repo makes
-them versioned and re-applied on every switch, and the install script is the
-one place that talks to `/data/adb`.
-
-### Current module: `termux-exec-fix`
-
-Symptom: Termux opens but every session ends with
+Symptom: Termux opens, but every session ends with
 `exec(/data/data/com.termux/files/usr/bin/login): Permission denied`.
 
-What was measured on 2026-12-15 (phone A059, Android 15):
+Cause: Android's SELinux gives each app a level with MLS categories. Termux
+runs at `u:r:untrusted_app_27:s0:c137,c257,c512,c768`, so a file in its prefix
+must carry the same level. A file that a root process creates (a `pkg` run
+through `su`, a Nix wrapper, a `restorecon` pass) comes back as `...:s0`
+without the categories, and Android then denies reading it. Nearly every Termux
+command is a symlink inside the prefix, so the kernel fails the exec of
+`login` with `EACCES` and Termux shows it as "Permission denied".
 
-- `setenforce 0` makes Termux start normally; `setenforce 1` breaks it again.
-- No `execute` denial appears in `dmesg`, so the ROM denies it with a
-  `dontaudit` rule.
-- The same happens to any exec of a file in the app's data dir, so the shell
-  cannot start at all.
+Fix: `aliyss-phone/scripts/fix-termux-labels.sh` reads the context of the
+app's data directory and applies it to the prefix with `chcon -R -h`.
+`update-home` runs it after every switch, and it changes nothing when the
+labels are already correct. No reboot, no KernelSU module and no policy change
+is needed.
 
-The module allows `untrusted_app_27` (Termux targets SDK 28) to execute files
-and read symlinks in `app_data_file`. **Status: not confirmed yet.** The rules
-were installed and the phone rebooted twice; Termux still fails while SELinux
-is enforcing. Two other causes are still open:
+Measured on 2026-12-15 (phone A059, Android 15): `setenforce 0` also made the
+shell start, which pointed at SELinux. The audit log showed
+`denied { read } ... tclass=lnk_file`, and the files were at `s0` while the app
+was at `s0:c137,c257,c512,c768`. After the relabel the shell starts with
+SELinux enforcing.
 
-- SukiSU/SUSFS path hiding in the KernelSU manager can deny paths to apps
-  without an SELinux log. Check the manager's hide list for `/data/data`.
-- A `neverallow` in this ROM's policy removes the allowed rule even when it is
-  written; KernelSU then skips it.
-
-If neither is the cause, the workaround is to keep using SSH (over adb or
-Tailscale) for the phone, which is not affected.
+If Termux breaks again after a root step, run `fix-termux-labels.sh`, or any
+`update-home`, which runs it for you.
 
 ## Installing Android apps (aliyss-android-pkgs)
 

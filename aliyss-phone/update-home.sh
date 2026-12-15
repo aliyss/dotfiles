@@ -70,8 +70,8 @@ termux-reload-settings 2>/dev/null || true
 log "Wrapping installed tools for the Termux shell"
 bash "$(dirname "$0")/ensure-nix-wrappers.sh"
 
-log "Installing KernelSU sepolicy modules"
-bash "$(dirname "$0")/scripts/install-ksu-sepolicy.sh" \
-  || echo "  (sepolicy install failed — continuing)" >&2
+log "Checking the Termux SELinux labels"
+bash "$(dirname "$0")/scripts/fix-termux-labels.sh" \
+  || echo "  (label check failed — continuing)" >&2
 
 log "Done. Phone config applied."
